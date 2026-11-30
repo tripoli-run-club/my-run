@@ -334,12 +334,153 @@ $$('.rv').forEach(e=>io.observe(e));
 render();
 </script>
 
+⎋𝑀𝑜ℎ𝑖𝑚𝑒𝑛, [11/30/2026 2:33 PM]
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
   const SUPABASE_URL = 'https://mwmcokouvkgsvtrcdhxy.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_d-PdqHPtdbn5oQQODREXig_w7nNxKcX';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const authView = document.getElementById('auth-view');
+  const profileView = document.getElementById('profile-view');
+  const authStatus = document.getElementById('auth-status');
+  const profileStatus = document.getElementById('profile-status');
+
+  let activeUser = null;
+
+  async function loadProfile(user) {
+    activeUser = user;
+    authView.style.display = 'none';
+    profileView.style.display = 'block';
+    document.getElementById('profile-email').textContent = user.email;
+
+    const { data, error } = await supabase
+      .from('runner_records')
+      .select('best_5k_seconds, pace_group')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error) {
+      profileStatus.textContent = error.message;
+      return;
+    }
+
+    document.getElementById('profile-5k').textContent = data?.best_5k_seconds ?? 'غير مسجّل';
+    document.getElementById('profile-pace').textContent = data?.pace_group ?? 'غير محددة';
+    if (data?.pace_group) {
+      document.getElementById('input-pace').value = data.pace_group;
+    }
+  }
+
+  function showAuth() {
+    activeUser = null;
+    profileView.style.display = 'none';
+    authView.style.display = 'block';
+  }
+
+  document.getElementById('btn-signup').addEventListener('click', async () => {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    authStatus.textContent = 'جاري إنشاء الحساب...';
+
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) {
+      authStatus.textContent = error.message;
+      return;
+    }
+
+    if (data.session?.user) {
+      authStatus.textContent = '';
+      await loadProfile(data.session.user);
+    } else {
+      authStatus.textContent = 'تم إنشاء الحساب! راجع بريدك لتأكيد الحساب ثم سجّل الدخول.';
+    }
+  });
+
+  document.getElementById('btn-login').addEventListener('click', async () => {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    authStatus.textContent = 'جاري تسجيل الدخول...';
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      authStatus.textContent = error.message;
+      return;
+    }
+
+    authStatus.textContent = '';
+    await loadProfile(data.user);
+  });
+
+  document.getElementById('btn-save-profile').addEventListener('click', async () => {
+    if (!activeUser) return;
+    const paceGroup = document.getElementById('input-pace').value;
+    const rawSeconds = parseInt(document.getElementById('input-5k').value, 10);
+
+    const { data: existing } = await supabase
+      .from('runner_records')
+      .select('best_5k_seconds')
+      .eq('user_id', activeUser.id)
+      .maybeSingle();
+
+    let best5k = existing?.best_5k_seconds ?? null;
+    if (!Number.isNaN(rawSeconds) && rawSeconds > 0) {
+      best5k = best5k === null ? rawSeconds : Math.min(best5k, rawSeconds);
+    }
+
+    const payload = {
+      user_id: activeUser.id,
+      best_5k_seconds: best5k,
+      pace_group: paceGroup,
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = existing
+      ? await supabase.from('runner_records').update(payload).eq('user_id', activeUser.id)
+      : await supabase.from('runner_records').insert(payload);
+
+    if (error) {
+      profileStatus.textContent = error.message;
+      return;
+    }
+
+    profileStatus.textContent = 'تم حفظ بيانات ملفك الشخصي بنجاح.';
+    document.getElementById('input-5k').value = '';
+    await loadProfile(activeUser);
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    showAuth();
+  });
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.
+
+⎋𝑀𝑜ℎ𝑖𝑚𝑒𝑛, [11/30/2026 2:33 PM]
+user) {
+    await loadProfile(session.user);
+  } else {
+    showAuth();
+  }
+</script>
+<label for="input-pace">مجموعة الـ Pace</label>
+<select id="input-pace" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #333;background:#0e0e11;color:#fff;">
+  <option value="Beginner (7:00-8:00/km)">مبتدئ (7:00 - 8:00 د/كم)</option>
+  <option value="Intermediate (5:45-6:45/km)">متوسط (5:45 - 6:45 د/كم)</option>
+  <option value="Fast (4:30-5:30/km)">سريع (4:30 - 5:30 د/كم)</option>
+</select>
+
+<label for="input-5k">زمن 5 كم الجديد (بالثواني، مثال: 1450)</label>
+<input id="input-5k" type="number" min="1" placeholder="أدخل الزمن بالثواني" style="width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #333;background:#0e0e11;color:#fff;" />
+
+<div style="display:flex;gap:8px;">
+  <button id="btn-save-profile" type="button" style="flex:1;padding:10px;border-radius:8px;border:none;background:#22c55e;color:#000;font-weight:bold;cursor:pointer;">حفظ الملف الشخصي</button>
+  <button id="btn-logout" type="button" style="padding:10px 14px;border-radius:8px;border:none;background:#ef4444;color:#fff;font-weight:bold;cursor:pointer;">خروج</button>
+</div>
+<p id="profile-status" style="margin-top:10px;font-size:14px;color:#4ade80;"></p>
+
 </script>
 </body>
 </html>
