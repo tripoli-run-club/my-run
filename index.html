@@ -333,5 +333,13 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targ
 $$('.rv').forEach(e=>io.observe(e));
 render();
 </script>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://mwmcokouvkgsvtrcdhxy.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_d-PdqHPtdbn5oQQODREXig_w7nNxKcX';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
 </body>
 </html>
