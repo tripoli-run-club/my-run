@@ -1,1073 +1,1598 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#facc15" />
-  <title>Tripoli Run Club | نادي طرابلس للجري</title>
-  <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
-  <link rel="apple-touch-icon" href="images/logo.jpg" />
-
-  <!-- الخطوط الرياضية العربية والإنجليزية -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Supabase & EmailJS SDKs -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>نادي طرابلس للجري | Tripoli Run Club</title>
+  <meta name="description" content="نادي طرابلس للجري — سجّل حضورك في جولات الثلاثاء والجمعة، تابع كيلومترات النادي، واصعد في ترتيب العدّائين.">
+  <meta name="theme-color" content="#09090b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tripoli Run Club">
+  <meta property="og:title" content="نادي طرابلس للجري | Tripoli Run Club">
+  <meta property="og:description" content="نركض معاً في شوارع طرابلس — لا أحد يُترك خلف الركب.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="images/logo.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* ============ المتغيرات الأساسية للهوية البصرية ============ */
     :root {
-      --bg-black: #09090b;
-      --bg-card: #121215;
-      --bg-card-2: #18181d;
-      --yellow: #facc15;
-      --yellow-hover: #eab308;
-      --yellow-soft: rgba(250, 204, 21, 0.14);
-      --text-main: #fafafa;
-      --text-muted: #a1a1aa;
-      --border: #27272a;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --radius: 16px;
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      --bg: #09090b;
+      --s1: #121215;
+      --s2: #18181d;
+      --line: #27272a;
+      --y: #facc15;
+      --y2: #eab308;
+      --glow: rgba(250, 204, 21, 0.10);
+      --text: #fafafa;
+      --mut: #a1a1aa;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --r: 18px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: 'Cairo', sans-serif;
-      background-color: var(--bg-black);
-      color: var(--text-main);
-      line-height: 1.65;
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
       min-height: 100vh;
       overflow-x: hidden;
     }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    :focus-visible { outline: 2px solid var(--y); outline-offset: 3px; border-radius: 8px; }
 
-    .font-sport {
-      font-family: 'Teko', 'Cairo', sans-serif;
-      letter-spacing: 0.5px;
+    /* ============ خلفية المضمار الليلي: توهج أصفر وخطوط حركة ============ */
+    .track-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .track-bg::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(60% 45% at 85% 0%, var(--glow), transparent 70%),
+        radial-gradient(45% 40% at 5% 55%, rgba(250, 204, 21, 0.06), transparent 70%);
     }
-
-    /* شريط التنقل العلوي */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(9, 9, 11, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+    .track-bg::after {
+      content: ""; position: absolute; inset: -20%;
+      background: repeating-linear-gradient(115deg, transparent 0 90px, rgba(250, 204, 21, 0.035) 90px 92px, transparent 92px 210px);
+      animation: drift 22s linear infinite;
     }
+    @keyframes drift { to { transform: translateX(210px); } }
 
-    .nav-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text-main);
-    }
-
-    .brand img {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 2px solid var(--yellow);
-      background: #000;
-    }
-
-    .brand-title {
-      font-weight: 900;
-      font-size: 1.05rem;
-      line-height: 1.2;
-      color: var(--yellow);
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-main);
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      transition: 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      border-color: var(--yellow);
-      color: var(--yellow);
-      background: var(--yellow-soft);
-    }
-
-    /* الحاوية الرئيسية */
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 24px 18px 64px;
-    }
-
-    /* القسم الترحيبي */
-    .hero {
-      position: relative;
-      background: linear-gradient(135deg, #141418 0%, #0d0d10 65%, rgba(250, 204, 21, 0.14) 100%);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 28px;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 6px;
-      height: 100%;
-      background: var(--yellow);
-    }
-
-    .badge-yellow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--yellow);
-      color: #09090b;
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.65rem, 4vw, 2.55rem);
-      font-weight: 900;
-      line-height: 1.25;
-      margin-bottom: 10px;
-    }
-
-    .hero h1 span {
-      color: var(--yellow);
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      max-width: 720px;
-      font-size: 0.98rem;
-      margin-bottom: 20px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* الأزرار */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      border: none;
-      text-decoration: none;
-      transition: 0.2s ease;
-    }
-
-    .btn-primary {
-      background: var(--yellow);
-      color: #09090b;
-    }
-
-    .btn-primary:hover {
-      background: var(--yellow-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card-2);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--yellow);
-      color: var(--yellow);
-    }
-
-    /* عناوين الأقسام */
-    .section {
-      margin-top: 34px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-title::before {
-      content: "";
-      width: 10px;
-      height: 24px;
-      border-radius: 4px;
-      background: var(--yellow);
-      display: inline-block;
-    }
-
-    .section-sub {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    /* شبكة النماذج */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    /* ============ عناصر مشتركة ============ */
+    .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+    .en { font-family: 'Teko', sans-serif; letter-spacing: .04em; direction: ltr; unicode-bidi: isolate; }
+    .num { font-family: 'Teko', sans-serif; direction: ltr; unicode-bidi: isolate; line-height: 1; }
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
+      background: rgba(18, 18, 21, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 22px;
+      transition: border-color .25s, box-shadow .25s, transform .25s;
+    }
+    .card.hover:hover, .card:focus-within { border-color: var(--y); box-shadow: 0 0 0 1px rgba(250,204,21,.25), 0 18px 50px -25px rgba(250,204,21,.45); }
+    .eyebrow { font-family: 'Teko', sans-serif; color: var(--y); letter-spacing: .22em; font-size: 1.05rem; text-transform: uppercase; direction: ltr; unicode-bidi: isolate; }
+    h2.title { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; line-height: 1.3; }
+    .sub { color: var(--mut); font-size: .95rem; }
+    .sec-head { margin: 46px 0 18px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: .98rem;
+      transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-y { background: var(--y); color: #09090b; box-shadow: 0 10px 30px -12px rgba(250,204,21,.7); }
+    .btn-y:hover { background: var(--y2); }
+    .btn-o { border: 1px solid var(--line); background: rgba(24,24,29,.7); }
+    .btn-o:hover { border-color: var(--y); color: var(--y); }
+    .btn[disabled] { opacity: .6; cursor: progress; }
+    .btn-sm { padding: 8px 14px; font-size: .85rem; }
+    .grid { display: grid; gap: 16px; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 820px) { .g2, .g3 { grid-template-columns: 1fr; } }
+
+    /* ============ شريط التنقل الزجاجي الثابت ============ */
+    header.nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-in { display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brand b { font-family: 'Teko', sans-serif; font-size: 1.5rem; letter-spacing: .06em; line-height: 1; direction: ltr; }
+    .brand b span { color: var(--y); }
+    .logo {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--y); background: var(--s2);
+      display: grid; place-items: center; flex-shrink: 0;
+      font-family: 'Teko', sans-serif; color: var(--y); font-size: 1.1rem; font-weight: 700;
+    }
+    .logo.lg { width: 104px; height: 104px; font-size: 2.4rem; box-shadow: 0 0 60px -8px rgba(250,204,21,.55); }
+    .logo.md { width: 58px; height: 58px; font-size: 1.4rem; }
+    nav.tabs { display: flex; gap: 6px; margin-inline-start: auto; overflow-x: auto; scrollbar-width: none; }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 8px 14px; border-radius: 999px; white-space: nowrap; font-weight: 700; font-size: .9rem; color: var(--mut); border: 1px solid transparent; transition: .2s; }
+    .tab:hover { color: var(--text); border-color: var(--line); }
+    .tab[aria-current="page"] { background: var(--y); color: #09090b; }
+    @media (max-width: 760px) {
+      .nav-in { flex-direction: column; align-items: stretch; gap: 8px; }
+      nav.tabs { margin: 0; }
+      nav.tabs { gap: 4px; }
+      .tab { flex: 1 1 auto; text-align: center; padding: 7px 6px; font-size: .74rem; }
     }
 
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    /* ============ الواجهات الأربع ============ */
+    .view { display: none; padding-bottom: 70px; animation: rise .45s ease both; }
+    .view.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
-    .card-head h3 {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--yellow);
-    }
+    /* ============ قسم البطل ============ */
+    .hero { padding: 46px 0 10px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: center; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 28px; } }
+    .hero h1 { font-family: 'Teko', sans-serif; font-size: clamp(3.4rem, 9vw, 6.6rem); line-height: .86; letter-spacing: .02em; direction: ltr; text-align: right; text-transform: uppercase; }
+    .hero h1 em { font-style: normal; color: var(--y); text-shadow: 0 0 40px rgba(250,204,21,.4); }
+    .hero .ar-head { font-size: clamp(1.25rem, 2.6vw, 1.7rem); font-weight: 900; margin: 14px 0 8px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
+    /* شريط الاقتباس التحفيزي */
+    .quote { margin-top: 20px; display: flex; align-items: center; gap: 12px; border-inline-start: 4px solid var(--y); padding: 14px 16px; }
+    .quote p { flex: 1; font-weight: 700; min-height: 3.4em; display: flex; align-items: center; transition: opacity .35s; }
+    .quote p.fade { opacity: 0; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; flex-shrink: 0; transition: .2s; }
+    .icon-btn:hover { border-color: var(--y); color: var(--y); }
 
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
+    /* مؤشر الهدف الجماعي */
+    .goal .big { font-size: clamp(3.2rem, 7vw, 4.6rem); color: var(--y); font-weight: 600; }
+    .goal .big small { font-size: .4em; color: var(--mut); margin-inline-start: 6px; }
+    .bar { height: 16px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line); overflow: hidden; margin: 14px 0 8px; }
+    .bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--y2), var(--y)); box-shadow: 0 0 22px rgba(250,204,21,.75); transition: width 1.2s cubic-bezier(.2,.8,.2,1); float: right; }
+    .bar.thin { height: 10px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    input,
-    select {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text-main);
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.92rem;
-      outline: none;
-      transition: 0.2s ease;
-    }
+    /* بطاقات الجولات والعداد التنازلي */
+    .run-card { position: relative; overflow: hidden; }
+    .run-card .day-en { font-size: 2.6rem; font-weight: 600; line-height: 1; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid var(--line); background: var(--s2); }
+    .pill.y { color: var(--y); border-color: rgba(250,204,21,.4); }
+    .pill.live { background: var(--y); color: #09090b; border-color: var(--y); animation: pulse 1.4s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(250,204,21,0); } 0% { box-shadow: 0 0 0 0 rgba(250,204,21,.6); } }
+    .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; direction: ltr; }
+    .count div { background: var(--s2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px 6px; text-align: center; }
+    .count b { display: block; font-family: 'Teko', sans-serif; font-size: 2.5rem; line-height: 1; color: var(--y); font-weight: 600; }
+    .count span { font-size: .72rem; color: var(--mut); }
 
-    input:focus,
-    select:focus {
-      border-color: var(--yellow);
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    /* ============ النماذج ============ */
+    .field { display: grid; gap: 6px; margin-bottom: 16px; }
+    .field > label, .field > .lbl { font-weight: 700; font-size: .9rem; }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--s2);
+      border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; color-scheme: dark;
     }
+    .input:focus { outline: none; border-color: var(--y); box-shadow: 0 0 0 3px rgba(250,204,21,.18); }
+    .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+    .seg label { flex: 1; min-width: 92px; position: relative; }
+    .seg input { position: absolute; opacity: 0; inset: 0; }
+    .seg span { display: block; text-align: center; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--s2); font-weight: 700; font-size: .9rem; cursor: pointer; transition: .2s; }
+    .seg input:checked + span { background: var(--y); color: #09090b; border-color: var(--y); }
+    .seg input:focus-visible + span { outline: 2px solid var(--y); outline-offset: 3px; }
+    input[type=range] { width: 100%; accent-color: var(--y); height: 28px; direction: ltr; }
+    .dist-out { display: flex; align-items: baseline; gap: 10px; }
+    .dist-out b { font-size: 3.4rem; color: var(--y); font-weight: 600; }
+    .dist-out span { color: var(--mut); font-weight: 700; }
+    .msg { font-size: .88rem; margin-top: 10px; min-height: 1.5em; }
+    .msg.err { color: var(--danger); } .msg.ok { color: var(--ok); }
+    .check { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin-bottom: 14px; cursor: pointer; }
+    .check input { width: 18px; height: 18px; accent-color: var(--y); }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
+    /* ============ الجدول والإنجازات ============ */
+    .stat b { font-size: clamp(3rem, 7vw, 4.4rem); color: var(--y); font-weight: 600; display: block; }
+    .stat span { color: var(--mut); font-weight: 700; }
+    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin-bottom: 14px; }
+    .pod { text-align: center; padding: 18px 10px; }
+    .pod .place { font-family: 'Teko', sans-serif; font-size: 2.6rem; line-height: 1; color: var(--mut); }
+    .pod.p1 { order: 2; padding-block: 30px; border-color: var(--y); box-shadow: 0 0 60px -22px rgba(250,204,21,.8); }
+    .pod.p1 .place { color: var(--y); font-size: 3.6rem; }
+    .pod.p2 { order: 1; } .pod.p3 { order: 3; }
+    .pod .nm { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pod .val { font-family: 'Teko', sans-serif; font-size: 1.9rem; color: var(--y); direction: ltr; }
+    .list { display: grid; gap: 8px; }
+    .li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); transition: border-color .2s; }
+    .li:hover { border-color: rgba(250,204,21,.5); }
+    .li .pos { font-family: 'Teko', sans-serif; font-size: 1.5rem; width: 30px; text-align: center; color: var(--mut); }
+    .li .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .li .meta { font-size: .78rem; color: var(--mut); }
+    .li .val { font-family: 'Teko', sans-serif; font-size: 1.6rem; color: var(--y); direction: ltr; white-space: nowrap; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--s2); font-size: .82rem; font-weight: 700; transition: .2s; }
+    .chip:hover { border-color: var(--y); }
+    .chip[aria-pressed="true"] { background: var(--y); color: #09090b; border-color: var(--y); }
+    .empty { text-align: center; color: var(--mut); padding: 26px 10px; border: 1px dashed var(--line); border-radius: 14px; }
 
-    @media (max-width: 520px) {
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-    }
+    /* ============ المعرض والرعاة ============ */
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 700px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tile { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(135deg, #1d1d22, #0d0d10 60%), var(--s2); transition: .25s; text-align: right; }
+    .tile:nth-child(3n+1) { background: linear-gradient(140deg, rgba(250,204,21,.28), #121215 62%); }
+    .tile:nth-child(3n+2) { background: linear-gradient(200deg, rgba(250,204,21,.16), #18181d 55%); }
+    .tile:hover { border-color: var(--y); transform: translateY(-3px); }
+    .tile img { width: 100%; height: 100%; object-fit: cover; }
+    .tile .cap { position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px; font-weight: 700; font-size: .88rem; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+    .tile .ghost { position: absolute; top: 8px; left: 12px; font-family: 'Teko', sans-serif; font-size: 3.4rem; line-height: 1; color: rgba(250,204,21,.35); }
+    .sponsors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .sponsors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sp { text-align: center; padding: 26px 12px; }
+    .sp b { font-family: 'Teko', sans-serif; font-size: 2rem; letter-spacing: .05em; line-height: 1.05; display: block; direction: ltr; }
+    .sp span { font-size: .78rem; color: var(--y); font-weight: 700; }
+    .social { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 700px) { .social { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .social a { text-align: center; font-family: 'Teko', sans-serif; font-size: 1.5rem; letter-spacing: .06em; padding: 18px 8px; }
+    .social a:hover { color: var(--y); }
 
-    /* رسائل الحالة */
-    .status-box {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 11px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      display: none;
-    }
+    /* ============ حسابي ============ */
+    .auth { max-width: 520px; margin: 34px auto 0; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--s2); padding: 5px; border-radius: 999px; margin-bottom: 20px; }
+    .auth-tabs button { padding: 9px; border-radius: 999px; font-weight: 700; font-size: .9rem; color: var(--mut); }
+    .auth-tabs button[aria-selected="true"] { background: var(--y); color: #09090b; }
+    .saved { display: grid; gap: 8px; margin-top: 10px; }
+    .saved-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .saved-item .go { text-align: right; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--s2); transition: .2s; overflow: hidden; }
+    .saved-item .go:hover { border-color: var(--y); }
+    .saved-item .go b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-item .go small { color: var(--mut); direction: ltr; display: block; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+    .idcard { position: relative; overflow: hidden; background: linear-gradient(150deg, rgba(250,204,21,.14), rgba(18,18,21,.85) 45%); border-color: rgba(250,204,21,.35); }
+    .idcard::after { content: "TRC"; position: absolute; left: -10px; bottom: -40px; font-family: 'Teko', sans-serif; font-size: 11rem; line-height: 1; color: rgba(250,204,21,.06); pointer-events: none; }
+    .id-top { display: flex; align-items: center; gap: 14px; }
+    .id-top h3 { font-size: 1.5rem; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+    .id-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+    .id-rows div small { display: block; color: var(--mut); font-size: .75rem; }
+    .id-rows div b { overflow-wrap: anywhere; font-size: .95rem; }
+    .rank { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: var(--s2); border: 1px solid var(--y); color: var(--y); font-weight: 900; }
+    .rank.legend { background: linear-gradient(90deg, var(--y2), var(--y)); color: #09090b; animation: goldglow 2s ease-in-out infinite; }
+    @keyframes goldglow { 50% { box-shadow: 0 0 34px 2px rgba(250,204,21,.75); } }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid var(--line); color: var(--mut); opacity: .55; }
+    .badge.on { color: var(--y); border-color: rgba(250,204,21,.55); opacity: 1; background: rgba(250,204,21,.08); }
+    .mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 700px) { .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini div { background: var(--s2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+    .mini b { font-family: 'Teko', sans-serif; font-size: 2.2rem; color: var(--y); line-height: 1; display: block; direction: ltr; }
+    .mini span { font-size: .78rem; color: var(--mut); }
 
-    .status-box.show {
-      display: block;
-    }
+    /* ============ النوافذ المنبثقة والاحتفال ============ */
+    .modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 18px; background: rgba(0,0,0,.78); backdrop-filter: blur(6px); }
+    .modal.open { display: grid; }
+    .modal .box { width: min(480px, 100%); text-align: center; position: relative; border-color: var(--y); box-shadow: 0 0 90px -20px rgba(250,204,21,.7); animation: pop .4s cubic-bezier(.2,1.3,.4,1); max-height: 92vh; overflow: auto; }
+    @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+    .modal .x { position: absolute; top: 12px; left: 12px; }
+    .celebrate-km { font-size: 5.4rem; color: var(--y); font-weight: 700; text-shadow: 0 0 40px rgba(250,204,21,.5); }
+    .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 61; }
+    .confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .2; } }
+    .lightbox .box { width: min(900px, 100%); padding: 12px; }
+    .lightbox img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 12px; }
+    .lightbox .ph { aspect-ratio: 4 / 3; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(140deg, rgba(250,204,21,.28), #121215 62%); font-family: 'Teko', sans-serif; font-size: 4rem; color: rgba(250,204,21,.6); }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 30px); background: var(--s2); border: 1px solid var(--y); padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: .9rem; opacity: 0; pointer-events: none; transition: .3s; z-index: 80; max-width: calc(100% - 32px); text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { border-top: 1px solid var(--line); padding: 22px 0; text-align: center; color: var(--mut); font-size: .85rem; }
 
-    .status-box.ok {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #86efac;
-    }
-
-    .status-box.err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    /* جدول الحضور الأخير */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 580px;
-      font-size: 0.9rem;
-    }
-
-    th,
-    td {
-      padding: 12px 14px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: var(--bg-card-2);
-      color: var(--yellow);
-      font-weight: 800;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      background: var(--yellow-soft);
-      color: var(--yellow);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-    }
-
-    /* بطاقات المعرض المجمّعة */
-    .gallery-cards {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
-    .showcase-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .showcase-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .showcase-tag {
-      background: var(--yellow);
-      color: #09090b;
-      font-weight: 900;
-      font-size: 0.8rem;
-      padding: 4px 11px;
-      border-radius: 999px;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-
-    .showcase-title {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--text-main);
-    }
-
-    .showcase-meta {
-      color: var(--yellow);
-      font-weight: 800;
-      font-size: 0.95rem;
-    }
-
-    /* شبكة صور العداء الواحد (4 صور مترابطة) */
-    .rotm-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 820px) {
-      .rotm-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    /* شبكة 8 صور لما بعد الجري */
-    .after-run-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .after-run-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .photo-tile {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #050507;
-      aspect-ratio: 4 / 3;
-      cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease;
-    }
-
-    .photo-tile:hover {
-      transform: translateY(-3px);
-      border-color: var(--yellow);
-    }
-
-    .photo-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .photo-caption {
-      position: absolute;
-      bottom: 0;
-      inset-inline: 0;
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
-    }
-
-    /* نافذة تكبير الصور Lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(0, 0, 0, 0.9);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox-content {
-      position: relative;
-      max-width: 880px;
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--yellow);
-      border-radius: 18px;
-      padding: 14px;
-      text-align: center;
-    }
-
-    .lightbox-content img {
-      width: 100%;
-      max-height: 75vh;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #000;
-    }
-
-    .lightbox-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .close-btn {
-      background: var(--yellow);
-      color: #09090b;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 14px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: 'Cairo', sans-serif;
-    }
-
-    footer {
-      text-align: center;
-      padding: 26px 18px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      border-top: 1px solid var(--border);
-      margin-top: 40px;
-    }
-
-    footer span {
-      color: var(--yellow);
-      font-weight: 800;
+    /* احترام تفضيل تقليل الحركة */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      html { scroll-behavior: auto; }
     }
   </style>
 </head>
 <body>
+  <div class="track-bg" aria-hidden="true"></div>
 
-  <!-- شريط التنقل -->
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="#top" class="brand">
-        <img src="images/logo.jpg" alt="Tripoli Run Club Logo" />
-        <div>
-          <div class="brand-title font-sport">TRIPOLI RUN CLUB</div>
-          <div class="brand-sub">نادي طرابلس للجري • طرابلس، ليبيا</div>
-        </div>
+  <!-- ============ شريط التنقل ============ -->
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#home" aria-label="نادي طرابلس للجري — الرئيسية">
+        <img class="logo" src="images/logo.jpg" alt="شعار نادي طرابلس للجري" data-logo>
+        <b>TRIPOLI <span>RUN</span> CLUB</b>
       </a>
-
-      <nav class="nav-links">
-        <a href="#register-section">تسجيل عدّاء</a>
-        <a href="#attendance-section">تسجيل الحضور</a>
-        <a href="#gallery-section">المعرض والعدّاء</a>
+      <nav class="tabs" aria-label="التنقل الرئيسي">
+        <a class="tab" href="#home" data-nav="home">الرئيسية</a>
+        <a class="tab" href="#stats" data-nav="stats">الجدول والإنجازات</a>
+        <a class="tab" href="#community" data-nav="community">المعرض والرعاة</a>
+        <a class="tab" href="#profile" data-nav="profile">حسابي</a>
       </nav>
     </div>
   </header>
 
-  <main id="top" class="container">
+  <main class="wrap">
+    <!-- ============ (أ) الواجهة الرئيسية ============ -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div>
+          <img class="logo lg" src="images/logo.jpg" alt="شعار نادي طرابلس للجري" data-logo>
+          <p class="eyebrow" style="margin-top:18px">Tripoli, Libya · Est. Run Crew</p>
+          <h1>Tripoli <em>Run</em> Club</h1>
+          <p class="ar-head">نركض كفريق واحد. نكبر مع كل كيلومتر.</p>
+          <p class="sub">جولتان كل أسبوع في شوارع طرابلس، مجتمع يرفعك حين تتعب، وهدف جماعي يكبر بخطواتك أنت.</p>
 
-    <!-- القسم الترحيبي -->
-    <section class="hero">
-      <div class="badge-yellow">⚡ TRIPOLI RUN CLUB • PWA</div>
-      <h1>نركض معاً في <span>طرابلس</span> بكل قوة وحماس</h1>
-      <p>
-        منصة نادي طرابلس للجري لتسجيل بيانات العدّائين، توثيق حضور الجولات وإرسال إشعار فوري عبر البريد الإلكتروني، واستعراض بطاقة عدّاء الشهر ولحظات ما بعد الجري.
-      </p>
-      <div class="hero-actions">
-        <a href="#attendance-section" class="btn btn-primary">سجّل حضورك الآن</a>
-        <a href="#gallery-section" class="btn btn-secondary">استعرض المعرض</a>
+          <div class="card quote" aria-live="polite">
+            <p id="quoteText"></p>
+            <button class="icon-btn" id="quotePause" type="button" aria-label="إيقاف تبديل الرسائل">❚❚</button>
+            <button class="icon-btn" id="quoteNext" type="button" aria-label="الرسالة التالية">←</button>
+          </div>
+
+          <div class="hero-cta">
+            <a class="btn btn-y" href="#checkin" id="ctaCheckin">أثبت حضورك في الجولة القادمة</a>
+            <a class="btn btn-o" href="#profile">افتح ملفك الرياضي</a>
+          </div>
+        </div>
+
+        <!-- مؤشر هدف النادي الجماعي -->
+        <div class="card goal">
+          <p class="eyebrow">Community Milestone</p>
+          <h2 class="title" style="font-size:1.3rem">هدف النادي الجماعي</h2>
+          <div class="num big"><span data-total-km>0</span><small>KM</small></div>
+          <div class="bar" role="progressbar" aria-label="تقدم هدف النادي" aria-valuemin="0" aria-valuemax="100" id="goalBarWrap"><i id="goalBar"></i></div>
+          <div class="row-between">
+            <span class="sub">الهدف الحالي: <b class="num" style="font-size:1.4rem;color:var(--text)" id="goalTarget">1,000</b> كم</span>
+            <span class="num" style="font-size:2rem;color:var(--y)" id="goalPct">0%</span>
+          </div>
+          <p class="sub" style="margin-top:10px" id="goalHint">كل مسافة تسجّلها ترفع المؤشر للجميع.</p>
+        </div>
       </div>
+
+      <!-- بطاقات الجولات القادمة -->
+      <div class="sec-head">
+        <p class="eyebrow">Next Runs</p>
+        <h2 class="title">الجولات القادمة</h2>
+        <p class="sub">المواعيد تُحسب تلقائياً بتوقيت طرابلس وتنتقل للجولة التالية فور انتهاء الحالية.</p>
+      </div>
+      <div class="grid g2" id="runCards"></div>
+
+      <!-- نموذج تسجيل الحضور -->
+      <div class="sec-head" id="checkin">
+        <p class="eyebrow">Run Check-In</p>
+        <h2 class="title">سجّل حضورك وأضف مسافتك</h2>
+      </div>
+      <!-- قفل التسجيل: يظهر للزائر الذي لم يدخل بحسابه -->
+      <div class="card" id="checkinLock" style="text-align:center">
+        <h3 class="title" style="font-size:1.25rem">سجّل دخولك أولاً</h3>
+        <p class="sub" style="margin:8px auto 16px;max-width:46ch">تسجيل الحضور والظهور في جدول الإنجازات متاح لأعضاء النادي فقط. ادخل بحسابك أو أنشئ حساب عدّاء جديد ثم سجّل جولتك.</p>
+        <a class="btn btn-y" href="#profile" id="checkinLogin">الدخول إلى حسابي</a>
+      </div>
+      <form class="card" id="checkinForm" novalidate hidden>
+        <div class="grid g2">
+          <div>
+            <div class="field">
+              <label for="ciName">الاسم الكامل</label>
+              <input class="input" id="ciName" name="runner_name" type="text" maxlength="80" autocomplete="name" placeholder="اكتب اسمك كما تحب أن يظهر في الترتيب" required>
+              <p class="sub" id="ciNameNote" hidden>الاسم مأخوذ من حسابك. لتغييره عدّله من صفحة «حسابي».</p>
+            </div>
+            <div class="field">
+              <span class="lbl">المجموعة</span>
+              <div class="seg">
+                <label><input type="radio" name="gender_group" value="Men" checked><span>Men · رجال</span></label>
+                <label><input type="radio" name="gender_group" value="Women"><span>Women · نساء</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="lbl">يوم الجولة</span>
+              <div class="seg">
+                <label><input type="radio" name="run_day" value="Tuesday" checked><span>Tuesday</span></label>
+                <label><input type="radio" name="run_day" value="Friday"><span>Friday</span></label>
+                <label><input type="radio" name="run_day" value="Special Run"><span>Special Run</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ciDate">تاريخ الجولة</label>
+              <input class="input" id="ciDate" name="run_date" type="date" required>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="ciDist">المسافة</label>
+              <div class="dist-out"><b class="num" id="ciDistOut">5</b><span>كم</span></div>
+              <input id="ciDist" name="distance_km" type="range" min="2" max="20" step="1" value="5">
+              <p class="sub" id="ciDistNote" style="min-height:3.4em"></p>
+            </div>
+            <button class="btn btn-y" type="submit" id="ciSubmit" style="width:100%">تسجيل الحضور</button>
+            <p class="msg" id="ciMsg" role="status"></p>
+          </div>
+        </div>
+      </form>
     </section>
 
-    <!-- نماذج تسجيل العدّاء وتسجيل الحضور -->
-    <section id="register-section" class="section">
-      <div class="section-header">
-        <h2 class="section-title">تسجيل العدّاء وحضور الجولات</h2>
-        <span class="section-sub">مرتبط بقاعدة بيانات Supabase وإشعارات Gmail</span>
+    <!-- ============ (ب) الجدول والإنجازات ============ -->
+    <section class="view" id="view-stats">
+      <div class="sec-head">
+        <p class="eyebrow">Club Stats</p>
+        <h2 class="title">أرقام النادي الحيّة</h2>
+      </div>
+      <div class="grid g3">
+        <div class="card stat hover"><b class="num" data-total-km>0</b><span>كيلومتر مقطوع</span></div>
+        <div class="card stat hover"><b class="num" id="stCount">0</b><span>مرة حضور</span></div>
+        <div class="card stat hover"><b class="num" id="stRunners">0</b><span>عدّاء نشط</span></div>
       </div>
 
-      <div class="grid-2">
-        <!-- بطاقة تسجيل ملف عدّاء -->
+      <div class="sec-head row-between">
+        <div>
+          <p class="eyebrow">Leaderboard</p>
+          <h2 class="title">المتصدرون</h2>
+        </div>
+        <div class="chips" role="group" aria-label="ترتيب المتصدرين">
+          <button class="chip" type="button" data-lb="km" aria-pressed="true">الأكثر مسافة</button>
+          <button class="chip" type="button" data-lb="count" aria-pressed="false">الأكثر حضوراً</button>
+        </div>
+      </div>
+      <div class="podium" id="podium"></div>
+      <div class="list" id="lbList"></div>
+
+      <div class="sec-head">
+        <p class="eyebrow">Live Attendance</p>
+        <h2 class="title">سجل الحضور</h2>
+        <div class="chips" style="margin-top:12px" role="group" aria-label="تصفية حسب المجموعة">
+          <button class="chip" type="button" data-fg="all" aria-pressed="true">الكل</button>
+          <button class="chip" type="button" data-fg="Men" aria-pressed="false">Men</button>
+          <button class="chip" type="button" data-fg="Women" aria-pressed="false">Women</button>
+        </div>
+        <div class="chips" style="margin-top:8px" role="group" aria-label="تصفية حسب اليوم">
+          <button class="chip" type="button" data-fd="all" aria-pressed="true">كل الأيام</button>
+          <button class="chip" type="button" data-fd="Tuesday" aria-pressed="false">Tuesday</button>
+          <button class="chip" type="button" data-fd="Friday" aria-pressed="false">Friday</button>
+          <button class="chip" type="button" data-fd="Special Run" aria-pressed="false">Special Run</button>
+        </div>
+      </div>
+      <div class="list" id="logList"></div>
+    </section>
+
+    <!-- ============ (ج) المعرض والرعاة ============ -->
+    <section class="view" id="view-community">
+      <div class="sec-head">
+        <p class="eyebrow">Run Gallery</p>
+        <h2 class="title">لحظات الفخر</h2>
+        <p class="sub">اضغط على أي صورة لتكبيرها.</p>
+      </div>
+      <div class="chips" id="galleryTabs" role="group" aria-label="تصنيف الصور" style="margin-bottom:14px"></div>
+      <div class="gallery" id="gallery"></div>
+
+      <div class="sec-head">
+        <p class="eyebrow">Partners</p>
+        <h2 class="title">شركاء النجاح والرعاة</h2>
+      </div>
+      <div class="sponsors" id="sponsors"></div>
+
+      <div class="sec-head">
+        <p class="eyebrow">Join The Crew</p>
+        <h2 class="title">تابع مجتمع النادي</h2>
+      </div>
+      <div class="social" id="social"></div>
+    </section>
+
+    <!-- ============ (د) حسابي ============ -->
+    <section class="view" id="view-profile">
+      <!-- حالة عدم تسجيل الدخول -->
+      <div class="auth" id="authBox">
         <div class="card">
-          <div class="card-head">
-            <h3>إنشاء ملف عدّاء جديد</h3>
-            <span class="pill">runner_profiles</span>
+          <div style="text-align:center;margin-bottom:16px">
+            <img class="logo md" src="images/logo.jpg" alt="" data-logo style="margin:0 auto 8px">
+            <h2 class="title" style="font-size:1.4rem">ملفك الرياضي</h2>
+            <p class="sub">ادخل لتتابع رتبتك وأوسمتك وسجل جولاتك.</p>
+          </div>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" role="tab" data-auth="login" aria-selected="true">تسجيل الدخول</button>
+            <button type="button" role="tab" data-auth="signup" aria-selected="false">إنشاء حساب عدّاء جديد</button>
+          </div>
+          <form id="authForm" novalidate>
+            <div id="signupOnly" hidden>
+              <div class="field"><label for="auName">الاسم الكامل</label><input class="input" id="auName" type="text" maxlength="80" autocomplete="name"></div>
+              <div class="field"><label for="auPhone">رقم الهاتف</label><input class="input" id="auPhone" type="tel" maxlength="20" autocomplete="tel" dir="ltr" placeholder="09XXXXXXXX"></div>
+              <div class="field">
+                <span class="lbl">المجموعة</span>
+                <div class="seg">
+                  <label><input type="radio" name="au_group" value="Men" checked><span>Men · رجال</span></label>
+                  <label><input type="radio" name="au_group" value="Women"><span>Women · نساء</span></label>
+                </div>
+              </div>
+              <div class="field"><label for="auDist">المسافة المفضلة (كم)</label><input class="input" id="auDist" type="number" min="2" max="20" step="1" value="5" dir="ltr"></div>
+            </div>
+            <div class="field"><label for="auEmail">البريد الإلكتروني</label><input class="input" id="auEmail" type="email" autocomplete="email" dir="ltr" required></div>
+            <div class="field"><label for="auPass">كلمة المرور</label><input class="input" id="auPass" type="password" minlength="6" autocomplete="current-password" dir="ltr" required></div>
+            <label class="check"><input type="checkbox" id="auSave" checked> حفظ الحساب على هذا الجهاز (البريد والاسم فقط)</label>
+            <button class="btn btn-y" type="submit" id="auSubmit" style="width:100%">دخول</button>
+            <p class="msg" id="auMsg" role="status"></p>
+            <button class="btn btn-o btn-sm" type="button" id="forgotBtn" style="width:100%;margin-top:6px">نسيت كلمة المرور؟</button>
+          </form>
+
+          <!-- إعادة تعيين كلمة المرور برمز من 6 أرقام صالح لمدة 5 دقائق -->
+          <form id="resetForm" novalidate hidden>
+            <h3 style="font-weight:900;font-size:1.1rem;margin-bottom:4px">إعادة تعيين كلمة المرور</h3>
+            <p class="sub" id="rsHint" style="margin-bottom:12px">اكتب بريدك لنرسل لك رمز تحقق من 6 أرقام.</p>
+            <div class="field"><label for="rsEmail">البريد الإلكتروني</label><input class="input" id="rsEmail" type="email" autocomplete="email" dir="ltr" required></div>
+            <div id="rsStep2" hidden>
+              <div class="field"><label for="rsCode">رمز التحقق (6 أرقام)</label><input class="input" id="rsCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" dir="ltr" placeholder="000000" style="letter-spacing:.4em;text-align:center;font-family:'Teko',sans-serif;font-size:1.6rem"></div>
+              <p class="sub" style="margin:-4px 0 10px">ينتهي الرمز خلال <b class="en" id="rsTimer" style="color:var(--y)">5:00</b></p>
+              <div class="field"><label for="rsPass">كلمة المرور الجديدة</label><input class="input" id="rsPass" type="password" minlength="6" autocomplete="new-password" dir="ltr"></div>
+            </div>
+            <button class="btn btn-y" type="submit" id="rsSubmit" style="width:100%">أرسل الرمز</button>
+            <button class="btn btn-o btn-sm" type="button" id="rsResend" style="width:100%;margin-top:8px" hidden>أرسل رمزاً جديداً</button>
+            <button class="btn btn-o btn-sm" type="button" id="rsBack" style="width:100%;margin-top:8px">رجوع لتسجيل الدخول</button>
+            <p class="msg" id="rsMsg" role="status"></p>
+          </form>
+        </div>
+        <div class="card" id="savedBoxOut" style="margin-top:14px" hidden>
+          <b>حسابات محفوظة على هذا الجهاز</b>
+          <p class="sub">اضغط على حساب لتعبئة بريده ثم اكتب كلمة المرور.</p>
+          <div class="saved" data-saved></div>
+        </div>
+      </div>
+
+      <!-- حالة تسجيل الدخول -->
+      <div id="profileBox" hidden>
+        <div class="sec-head">
+          <p class="eyebrow">Pro Runner ID</p>
+          <h2 class="title">بطاقة العدّاء</h2>
+        </div>
+        <div class="grid g2">
+          <div class="card idcard">
+            <div class="id-top">
+              <img class="logo md" src="images/logo.jpg" alt="شعار النادي" data-logo>
+              <div>
+                <p class="eyebrow" style="font-size:.9rem">Tripoli Run Club · Member</p>
+                <h3 id="pfName">—</h3>
+              </div>
+            </div>
+            <div class="id-rows">
+              <div><small>البريد</small><b id="pfEmail" dir="ltr">—</b></div>
+              <div><small>الهاتف</small><b id="pfPhone" dir="ltr">—</b></div>
+              <div><small>المجموعة</small><b id="pfGroup">—</b></div>
+              <div><small>المسافة المفضلة</small><b id="pfDist">—</b></div>
+            </div>
+            <span class="rank" id="pfRank">—</span>
+            <div class="bar thin" role="progressbar" aria-label="التقدم نحو الرتبة التالية" aria-valuemin="0" aria-valuemax="100" id="pfBarWrap"><i id="pfBar"></i></div>
+            <p class="sub" id="pfNext"></p>
+            <div class="badges" id="pfBadges"></div>
           </div>
 
-          <form id="profileForm">
-            <div class="form-group">
-              <label for="profileName">الاسم الكامل للعدّاء</label>
-              <input type="text" id="profileName" placeholder="مثال: مالك" required />
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="profilePhone">رقم الهاتف / واتساب</label>
-                <input type="tel" id="profilePhone" placeholder="09xxxxxxxx" required />
-              </div>
-
-              <div class="form-group">
-                <label for="profileGroup">الفئة / المجموعة</label>
-                <select id="profileGroup" required>
-                  <option value="Men">رجال (Men)</option>
-                  <option value="Women">سيدات (Women)</option>
-                </select>
+          <form class="card" id="profileForm" novalidate>
+            <b style="display:block;margin-bottom:12px">تعديل البيانات</b>
+            <div class="field"><label for="pfInName">الاسم الكامل</label><input class="input" id="pfInName" type="text" maxlength="80" required></div>
+            <div class="field"><label for="pfInPhone">رقم الهاتف</label><input class="input" id="pfInPhone" type="tel" maxlength="20" dir="ltr"></div>
+            <div class="field">
+              <span class="lbl">المجموعة</span>
+              <div class="seg">
+                <label><input type="radio" name="pf_group" value="Men" checked><span>Men · رجال</span></label>
+                <label><input type="radio" name="pf_group" value="Women"><span>Women · نساء</span></label>
               </div>
             </div>
-
-            <div class="form-group">
-              <label for="profilePace">المسافة المفضلة (كم)</label>
-              <input type="number" step="0.1" min="1" max="60" id="profilePace" value="5" required />
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">حفظ ملف العدّاء</button>
-            <div id="profileStatus" class="status-box"></div>
+            <div class="field"><label for="pfInDist">المسافة المفضلة (كم)</label><input class="input" id="pfInDist" type="number" min="2" max="20" step="1" dir="ltr"></div>
+            <button class="btn btn-y" type="submit" id="pfSave">حفظ التعديلات</button>
+            <p class="msg" id="pfMsg" role="status"></p>
           </form>
         </div>
 
-        <!-- بطاقة تسجيل حضور جولة -->
-        <div id="attendance-section" class="card">
-          <div class="card-head">
-            <h3>تسجيل حضور الجولة</h3>
-            <span class="pill">run_attendance</span>
-          </div>
+        <div class="sec-head"><p class="eyebrow">My Stats</p><h2 class="title">إحصائياتي</h2></div>
+        <div class="mini">
+          <div><b id="myKm">0</b><span>كم إجمالي</span></div>
+          <div><b id="myRuns">0</b><span>جولة حضور</span></div>
+          <div><b id="myBest">0</b><span>أطول جولة (كم)</span></div>
+          <div><b id="myLast">—</b><span>آخر جولة</span></div>
+        </div>
+        <p class="sub" style="margin-top:8px">تُحسب إحصائياتك من الجولات المسجّلة بنفس اسمك في بطاقتك.</p>
 
-          <form id="attendanceForm">
-            <div class="form-group">
-              <label for="attRunnerName">اسم العدّاء</label>
-              <input type="text" id="attRunnerName" placeholder="اكتب اسم العدّاء" required />
-            </div>
+        <div class="sec-head"><p class="eyebrow">My Runs</p><h2 class="title">سجل جولاتي</h2></div>
+        <div class="list" id="myList"></div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="attGroup">المجموعة</label>
-                <select id="attGroup" required>
-                  <option value="Men">رجال (Men)</option>
-                  <option value="Women">سيدات (Women)</option>
-                </select>
-              </div>
+        <div class="card" id="savedBoxIn" style="margin-top:24px" hidden>
+          <b>تبديل سريع بين الحسابات المحفوظة</b>
+          <div class="saved" data-saved></div>
+        </div>
 
-              <div class="form-group">
-                <label for="attDay">يوم الجولة</label>
-                <select id="attDay" required>
-                  <option value="Tuesday">الثلاثاء (Tuesday)</option>
-                  <option value="Friday">الجمعة (Friday)</option>
-                  <option value="Special Run">جولة خاصة (Special Run)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="attDistance">المسافة (كم)</label>
-                <input type="number" step="0.1" min="0.5" max="100" id="attDistance" value="5" required />
-              </div>
-
-              <div class="form-group">
-                <label for="attDate">تاريخ الجولة</label>
-                <input type="date" id="attDate" required />
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">تأكيد الحضور وإرسال الإشعار</button>
-            <div id="attendanceStatus" class="status-box"></div>
-          </form>
+        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-o" type="button" id="saveThis">حفظ هذا الحساب على الجهاز</button>
+          <button class="btn btn-o" type="button" id="signOut"><span class="en">Sign Out</span> · تسجيل الخروج</button>
         </div>
       </div>
     </section>
-
-    <!-- سجل الحضور الأخير -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">سجل الحضور الأخير</h2>
-        <button id="refreshAttendanceBtn" type="button" class="btn btn-secondary">تحديث القائمة</button>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>العدّاء</th>
-              <th>المجموعة</th>
-              <th>اليوم</th>
-              <th>المسافة</th>
-              <th>التاريخ</th>
-            </tr>
-          </thead>
-          <tbody id="attendanceTableBody">
-            <tr>
-              <td colspan="5" style="text-align: center; color: var(--text-muted);">
-                جاري تحميل سجل الحضور...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- قسم المعرض: بطاقة عدّاء الشهر + مجموعة ما بعد الجري -->
-    <section id="gallery-section" class="section">
-      <div class="section-header">
-        <h2 class="section-title">معرض النادي</h2>
-        <span class="section-sub">اضغط على أي صورة لعرضها بحجم أكبر</span>
-      </div>
-
-      <div class="gallery-cards">
-
-        <!-- بطاقة RUNNER OF THE MONTH المجمّعة لعداء واحد (MALEK - سبتمبر) -->
-        <article class="showcase-card">
-          <div class="showcase-top">
-            <div>
-              <span class="showcase-tag">RUNNER OF THE MONTH</span>
-              <h3 class="showcase-title font-sport">MALEK</h3>
-            </div>
-            <div class="showcase-meta">الشهر: سبتمبر • 4 صور</div>
-          </div>
-
-          <div class="rotm-grid">
-            <div class="photo-tile" onclick="openLightbox('images/rotm-1.jpg', 'MALEK — سبتمبر (صورة 1)')">
-              <img src="images/rotm-1.jpg" alt="MALEK سبتمبر 1" loading="lazy" />
-              <div class="photo-caption">MALEK • 1</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/rotm-2.jpg', 'MALEK — سبتمبر (صورة 2)')">
-              <img src="images/rotm-2.jpg" alt="MALEK سبتمبر 2" loading="lazy" />
-              <div class="photo-caption">MALEK • 2</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/rotm-3.jpg', 'MALEK — سبتمبر (صورة 3)')">
-              <img src="images/rotm-3.jpg" alt="MALEK سبتمبر 3" loading="lazy" />
-              <div class="photo-caption">MALEK • 3</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/rotm-4.jpg', 'MALEK — سبتمبر (صورة 4)')">
-              <img src="images/rotm-4.jpg" alt="MALEK سبتمبر 4" loading="lazy" />
-              <div class="photo-caption">MALEK • 4</div>
-            </div>
-          </div>
-        </article>
-
-        <!-- مجموعة What we do after the run? (8 صور) -->
-        <article class="showcase-card">
-          <div class="showcase-top">
-            <div>
-              <span class="showcase-tag">COMMUNITY MOMENTS</span>
-              <h3 class="showcase-title font-sport">What we do after the run?</h3>
-            </div>
-            <div class="showcase-meta">8 صور • أجواء ما بعد الجري</div>
-          </div>
-
-          <div class="after-run-grid">
-            <div class="photo-tile" onclick="openLightbox('images/after-run-1.jpg', 'What we do after the run? — 1')">
-              <img src="images/after-run-1.jpg" alt="After the run 1" loading="lazy" />
-              <div class="photo-caption">After Run • 1</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-2.jpg', 'What we do after the run? — 2')">
-              <img src="images/after-run-2.jpg" alt="After the run 2" loading="lazy" />
-              <div class="photo-caption">After Run • 2</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-3.jpg', 'What we do after the run? — 3')">
-              <img src="images/after-run-3.jpg" alt="After the run 3" loading="lazy" />
-              <div class="photo-caption">After Run • 3</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-4.jpg', 'What we do after the run? — 4')">
-              <img src="images/after-run-4.jpg" alt="After the run 4" loading="lazy" />
-              <div class="photo-caption">After Run • 4</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-5.jpg', 'What we do after the run? — 5')">
-              <img src="images/after-run-5.jpg" alt="After the run 5" loading="lazy" />
-              <div class="photo-caption">After Run • 5</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-6.jpg', 'What we do after the run? — 6')">
-              <img src="images/after-run-6.jpg" alt="After the run 6" loading="lazy" />
-              <div class="photo-caption">After Run • 6</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-7.jpg', 'What we do after the run? — 7')">
-              <img src="images/after-run-7.jpg" alt="After the run 7" loading="lazy" />
-              <div class="photo-caption">After Run • 7</div>
-            </div>
-            <div class="photo-tile" onclick="openLightbox('images/after-run-8.jpg', 'What we do after the run? — 8')">
-              <img src="images/after-run-8.jpg" alt="After the run 8" loading="lazy" />
-              <div class="photo-caption">After Run • 8</div>
-            </div>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
   </main>
 
-  <!-- نافذة عرض الصور المكبرة -->
-  <div id="lightbox" class="lightbox" onclick="closeLightboxOnBackdrop(event)">
-    <div class="lightbox-content">
-      <img id="lightboxImg" src="" alt="Preview" />
-      <div class="lightbox-bar">
-        <span id="lightboxCaption" style="font-weight: 800; color: var(--yellow);"></span>
-        <button type="button" class="close-btn" onclick="closeLightbox()">إغلاق</button>
+  <footer><span class="en">TRIPOLI RUN CLUB</span> · طرابلس، ليبيا · نركض معاً</footer>
+
+  <!-- ============ نافذة الاحتفال بتسجيل الحضور ============ -->
+  <div class="modal" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="cbTitle">
+    <div class="card box">
+      <button class="icon-btn x" type="button" data-close aria-label="إغلاق">✕</button>
+      <p class="eyebrow">Check-In Confirmed</p>
+      <h2 class="title" id="cbTitle"></h2>
+      <div class="num celebrate-km"><span id="cbKm">0</span> <small style="font-size:.35em;color:var(--mut)">KM</small></div>
+      <p id="cbText" style="font-weight:700"></p>
+      <p class="sub" id="cbClub" style="margin-top:6px"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px">
+        <button class="btn btn-y btn-sm" type="button" id="cbShare">مشاركة الإنجاز</button>
+        <button class="btn btn-o btn-sm" type="button" id="cbCopy">نسخ النص لـ Instagram</button>
+        <a class="btn btn-o btn-sm" id="cbWa" target="_blank" rel="noopener noreferrer">إرسال عبر WhatsApp</a>
       </div>
     </div>
   </div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <footer>
-    <span>TRIPOLI RUN CLUB</span> — نادي طرابلس للجري • جميع الحقوق محفوظة
-  </footer>
+  <!-- ============ نافذة تكبير الصور ============ -->
+  <div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+    <div class="card box">
+      <button class="icon-btn x" type="button" data-close aria-label="إغلاق" style="z-index:2;background:rgba(0,0,0,.6)">✕</button>
+      <div id="lbMedia"></div>
+      <p id="lbCap" style="font-weight:700;margin-top:10px"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- المكتبات الخارجية: Supabase و EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <script>
-    // ==========================================
-    // 1. إعدادات Supabase و EmailJS
-    // ==========================================
-    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  (function () {
+    'use strict';
 
-    const EMAILJS_SERVICE_ID = 'service_tw75e6d';
-    const EMAILJS_TEMPLATE_ID = 'template_a4q5jgo';
-    const EMAILJS_PUBLIC_KEY = 'NW76UpUqtq9jDVipi';
+    /* ============================================================
+       1) الإعدادات العامة — عدّل هذه القيم فقط عند الحاجة
+       ============================================================ */
+    const CONFIG = {
+      SUPABASE_URL: 'https://mwmcokouvkgsvtrcdhxy.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_d-PdqHPtdbn5oQQODREXig_w7nNxKcX',
+      EMAILJS_PUBLIC_KEY: 'NW76UpUqtq9jDVipi',
+      EMAILJS_SERVICE_ID: 'service_tw75e6d',
+      EMAILJS_TEMPLATE_ID: 'template_a4q5jgo',
+      // فرق توقيت طرابلس عن UTC بالساعات
+      TZ_OFFSET_HOURS: 2,
+      // مواعيد الجولات الأسبوعية (0 = الأحد ... 2 = الثلاثاء ... 5 = الجمعة)
+      RUNS: [
+        { key: 'Tuesday', ar: 'جولة الثلاثاء', weekday: 2, hour: 18, minute: 30, note: 'جولة منتصف الأسبوع — إيقاع جماعي لكل المستويات' },
+        { key: 'Friday', ar: 'جولة الجمعة', weekday: 5, hour: 7, minute: 0, note: 'الجولة الأسبوعية الكبرى — صباح الجمعة مع الفريق كاملاً' }
+      ],
+      RUN_DURATION_MIN: 120,
+      // أهداف النادي المتصاعدة بالكيلومتر
+      GOALS: [1000, 2500, 5000, 7500, 10000],
+      // روابط مجتمع النادي
+      SOCIAL: [
+        { name: 'Instagram', url: 'https://www.instagram.com/tripolirunclub' },
+        { name: 'TikTok', url: 'https://www.tiktok.com/@tripolirunclub' },
+        { name: 'Strava', url: 'https://www.strava.com/clubs/tripolirunclub' },
+        { name: 'WhatsApp', url: 'https://wa.me/' }
+      ],
+      SPONSORS: [
+        { name: 'KiA Libya', role: 'شريك التنقل' },
+        { name: 'PUMA', role: 'الشريك الرياضي' },
+        { name: 'Vitamal Libya', role: 'شريك الطاقة' },
+        { name: 'CeraVe', role: 'شريك العناية بالبشرة' },
+        { name: 'NH2 Supplements', role: 'شريك التغذية الرياضية' }
+      ],
+      QUOTES: [
+        'كل كيلومتر تقطعه اليوم يقربك من نسخة أقوى منك.',
+        'نركض معاً في شوارع طرابلس — لا أحد يُترك خلف الركب.',
+        'لا تنتظر أن تكون جاهزاً. اربط حذاءك وابدأ.',
+        'السرعة تأتي لاحقاً. الحضور هو البطولة الأولى.',
+        'تعبك اليوم هو قوتك في الجولة القادمة.',
+        'خطوة واحدة منك ترفع مؤشر النادي كله.',
+        'الطريق أقصر حين يركض الفريق بجانبك.'
+      ]
+    };
 
-    const hasSupabaseConfig =
-      SUPABASE_URL.startsWith('https://') &&
-      !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
-      SUPABASE_ANON_KEY &&
-      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+    /* كل مسارات الصور في مكان واحد: ضع الملفات داخل مجلد images بنفس الأسماء */
+    const CLUB_IMAGES = {
+      logo: 'images/logo.jpg',
+      gallery: [
+        {
+          key: '5km', label: '5km Run', ar: 'جولة الـ 5 كم',
+          items: [1, 2, 3].map((n) => 'images/5km-run-' + n + '.jpg')
+        },
+        {
+          key: 'after', label: 'After Run', ar: 'بعد الجري',
+          items: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => 'images/after-run-' + n + '.jpg')
+        },
+        {
+          key: 'rotm', label: 'Runner of the Month', ar: 'عدّاء الشهر',
+          items: [1, 2, 3, 4].map((n) => 'images/rotm-' + n + '.jpg')
+        }
+      ]
+    };
 
-    const supabaseClient = hasSupabaseConfig
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    /* الأوسمة: تُحسب من سجل العدّاء المحفوظ في run_attendance */
+    const ACHIEVEMENTS = [
+      { ar: 'أول انطلاقة', hint: 'أول تسجيل حضور', test: (st) => st.count >= 1 },
+      { ar: 'مواظب الجولات', hint: '5 جولات حضور', test: (st) => st.count >= 5 },
+      { ar: 'قاهر المسافات الطويلة', hint: 'جولة 10 كم فأكثر', test: (st) => st.best >= 10 }
+    ];
+    /* إحصائيات عدّاء واحد من قائمة جولاته */
+    function statsOf(rows) {
+      return {
+        count: rows.length,
+        km: rows.reduce((a, r) => a + (Number(r.distance_km) || 0), 0),
+        best: rows.reduce((m, r) => Math.max(m, Number(r.distance_km) || 0), 0)
+      };
+    }
+    const unlocked = (st) => ACHIEVEMENTS.filter((a) => a.test(st));
 
-    if (window.emailjs && EMAILJS_PUBLIC_KEY) {
-      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    /* الرتب الرياضية حسب مجموع الكيلومترات */
+    const RANKS = [
+      { min: 0, ar: 'عدّاء البداية', en: 'Starter Runner' },
+      { min: 15, ar: 'عدّاء الطريق', en: 'Road Pacer' },
+      { min: 50, ar: 'بطل طرابلس', en: 'Tripoli Strider' },
+      { min: 100, ar: 'أسطورة النادي', en: 'Club Legend' }
+    ];
+
+    /* ============================================================
+       2) أدوات مساعدة
+       ============================================================ */
+    const $ = (s, r) => (r || document).querySelector(s);
+    const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+    /* تنظيف أي نص قبل إدخاله في الصفحة لمنع XSS */
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"'`]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+      });
+    }
+    const fmt = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 1 });
+    const nameKey = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* توحيد قيم المجموعة واليوم (تدعم القيم العربية القديمة في القاعدة) */
+    function normGroup(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (['men', 'male', 'رجال', 'شباب', 'ذكور'].includes(s)) return 'Men';
+      if (['women', 'female', 'نساء', 'بنات', 'سيدات', 'إناث'].includes(s)) return 'Women';
+      return String(v || '').trim() || '—';
+    }
+    function normDay(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (s === 'tuesday' || s === 'الثلاثاء') return 'Tuesday';
+      if (s === 'friday' || s === 'الجمعة') return 'Friday';
+      if (s === 'special run' || s === 'جولة خاصة') return 'Special Run';
+      return String(v || '').trim() || '—';
+    }
+    function todayTripoli() {
+      return new Date(Date.now() + CONFIG.TZ_OFFSET_HOURS * 3600e3).toISOString().slice(0, 10);
+    }
+    function fmtDate(d) {
+      const t = new Date(String(d).slice(0, 10) + 'T12:00:00Z');
+      if (isNaN(t)) return '—';
+      return t.toLocaleDateString('ar-LY', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    }
+    let toastTimer;
+    function toast(text) {
+      const el = $('#toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+    function setMsg(el, text, kind) {
+      el.textContent = text || '';
+      el.className = 'msg' + (kind ? ' ' + kind : '');
+    }
+    function rankFor(km) {
+      let idx = 0;
+      RANKS.forEach((r, i) => { if (km >= r.min) idx = i; });
+      const cur = RANKS[idx], next = RANKS[idx + 1] || null;
+      const pct = next ? Math.min(100, ((km - cur.min) / (next.min - cur.min)) * 100) : 100;
+      return { idx, cur, next, pct };
     }
 
-    // تعيين تاريخ اليوم افتراضياً في حقل التاريخ
-    const attDateInput = document.getElementById('attDate');
-    if (attDateInput) {
-      attDateInput.value = new Date().toISOString().split('T')[0];
-    }
-
-    function showStatus(elementId, message, isSuccess) {
-      const box = document.getElementById(elementId);
-      if (!box) return;
-      box.textContent = message;
-      box.className = `status-box show ${isSuccess ? 'ok' : 'err'}`;
-    }
-
-    // ==========================================
-    // 2. تسجيل ملف عدّاء جديد (runner_profiles)
-    // ==========================================
-    const profileForm = document.getElementById('profileForm');
-    profileForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const full_name = document.getElementById('profileName').value.trim();
-      const phone = document.getElementById('profilePhone').value.trim();
-      const gender_group = document.getElementById('profileGroup').value;
-      const preferred_distance_km = parseFloat(document.getElementById('profilePace').value);
-
-      if (!supabaseClient) {
-        showStatus('profileStatus', 'يرجى ضبط SUPABASE_URL و SUPABASE_ANON_KEY في الكود أولاً.', false);
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from('runner_profiles')
-        .insert([{ full_name, phone, gender_group, preferred_distance_km }]);
-
-      if (error) {
-        showStatus('profileStatus', 'تعذر حفظ الملف: ' + error.message, false);
-      } else {
-        showStatus('profileStatus', 'تم حفظ ملف العدّاء بنجاح!', true);
-        profileForm.reset();
-      }
+    /* بديل أنيق إن لم يوجد ملف الشعار */
+    $$('img[data-logo]').forEach((img) => {
+      if (img.getAttribute('src') !== CLUB_IMAGES.logo) img.src = CLUB_IMAGES.logo;
+      img.addEventListener('error', () => {
+        const d = document.createElement('div');
+        d.className = img.className;
+        d.style.cssText = img.style.cssText;
+        d.textContent = 'TRC';
+        d.setAttribute('aria-hidden', 'true');
+        img.replaceWith(d);
+      });
+      if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event('error'));
     });
 
-    // ==========================================
-    // 3. تسجيل الحضور + إرسال إشعار EmailJS
-    // ==========================================
-    const attendanceForm = document.getElementById('attendanceForm');
-    attendanceForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    /* ============================================================
+       3) الاتصال بـ Supabase و EmailJS
+       ============================================================ */
+    let sb = null;
+    try {
+      sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    } catch (e) {
+      console.error('تعذر تهيئة Supabase', e);
+    }
+    try { window.emailjs.init({ publicKey: CONFIG.EMAILJS_PUBLIC_KEY }); } catch (e) { console.warn('EmailJS غير متاح', e); }
 
-      const runner_name = document.getElementById('attRunnerName').value.trim();
-      const gender_group = document.getElementById('attGroup').value;
-      const run_day = document.getElementById('attDay').value;
-      const distance_km = parseFloat(document.getElementById('attDistance').value);
-      const run_date = document.getElementById('attDate').value;
+    /* الحالة العامة للتطبيق */
+    const state = {
+      runs: [], loaded: false, loadError: false,
+      lbMode: 'km', fGroup: 'all', fDay: 'all',
+      user: null, profile: null, authMode: 'login'
+    };
 
-      if (!supabaseClient) {
-        showStatus('attendanceStatus', 'يرجى ضبط SUPABASE_URL و SUPABASE_ANON_KEY في الكود أولاً.', false);
-        return;
+    /* ============================================================
+       4) التنقل بين الواجهات الأربع
+       ============================================================ */
+    const VIEWS = ['home', 'stats', 'community', 'profile'];
+    function route() {
+      let h = (location.hash || '#home').slice(1);
+      let scrollTo = null;
+      if (h === 'checkin') { scrollTo = 'checkin'; h = 'home'; }
+      if (!VIEWS.includes(h)) h = 'home';
+      VIEWS.forEach((v) => $('#view-' + v).classList.toggle('active', v === h));
+      $$('[data-nav]').forEach((a) => {
+        if (a.dataset.nav === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      if (scrollTo) $('#' + scrollTo).scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      else window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', route);
+
+    /* ============================================================
+       5) الرسائل التحفيزية المتبدلة
+       ============================================================ */
+    let qi = 0, qTimer = null;
+    function showQuote(i) {
+      const p = $('#quoteText');
+      qi = (i + CONFIG.QUOTES.length) % CONFIG.QUOTES.length;
+      p.classList.add('fade');
+      setTimeout(() => { p.textContent = '«' + CONFIG.QUOTES[qi] + '»'; p.classList.remove('fade'); }, reducedMotion ? 0 : 300);
+    }
+    function setQuoteAuto(on) {
+      clearInterval(qTimer); qTimer = null;
+      if (on) qTimer = setInterval(() => showQuote(qi + 1), 6000);
+      const b = $('#quotePause');
+      b.textContent = on ? '❚❚' : '▶';
+      b.setAttribute('aria-label', on ? 'إيقاف تبديل الرسائل' : 'تشغيل تبديل الرسائل');
+    }
+    $('#quoteNext').addEventListener('click', () => showQuote(qi + 1));
+    $('#quotePause').addEventListener('click', () => setQuoteAuto(!qTimer));
+
+    /* ============================================================
+       6) الجولات القادمة والعداد التنازلي (بتوقيت طرابلس)
+       ============================================================ */
+    function nextRun(run, nowMs) {
+      const off = CONFIG.TZ_OFFSET_HOURS * 3600e3;
+      const t = new Date(nowMs + off); // نقرأ حقول UTC كأنها توقيت طرابلس
+      const ahead = (run.weekday - t.getUTCDay() + 7) % 7;
+      let start = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + ahead, run.hour, run.minute) - off;
+      const dur = CONFIG.RUN_DURATION_MIN * 60e3;
+      if (start + dur <= nowMs) start += 7 * 86400e3; // انتهت جولة هذا الأسبوع → ننتقل للقادمة
+      return { start, live: nowMs >= start && nowMs < start + dur };
+    }
+    function renderRunCards() {
+      $('#runCards').innerHTML = CONFIG.RUNS.map((r) => (
+        '<article class="card run-card hover" data-run="' + escapeHtml(r.key) + '">' +
+          '<div class="row-between"><span class="en day-en">' + escapeHtml(r.key.toUpperCase()) + '</span><span class="pill y" data-status>قادمة</span></div>' +
+          '<h3 style="font-weight:900;font-size:1.15rem;margin-top:6px">' + escapeHtml(r.ar) + '</h3>' +
+          '<p class="sub">' + escapeHtml(r.note) + '</p>' +
+          '<p style="font-weight:700;margin-top:8px" data-when></p>' +
+          '<div class="count" aria-live="off">' +
+            '<div><b data-d>0</b><span>يوم</span></div><div><b data-h>0</b><span>ساعة</span></div>' +
+            '<div><b data-m>0</b><span>دقيقة</span></div><div><b data-s>0</b><span>ثانية</span></div>' +
+          '</div>' +
+          '<a class="btn btn-o btn-sm" style="margin-top:14px" href="#checkin" data-pick="' + escapeHtml(r.key) + '">سجّل حضوري في هذه الجولة</a>' +
+        '</article>'
+      )).join('');
+      $$('[data-pick]').forEach((a) => a.addEventListener('click', () => {
+        const radio = $('input[name="run_day"][value="' + a.dataset.pick + '"]');
+        if (radio) radio.checked = true;
+      }));
+    }
+    function tickRuns() {
+      const now = Date.now();
+      CONFIG.RUNS.forEach((r) => {
+        const card = $('[data-run="' + r.key + '"]');
+        if (!card) return;
+        const n = nextRun(r, now);
+        const left = Math.max(0, n.start - now);
+        const pad = (x) => String(x).padStart(2, '0');
+        $('[data-d]', card).textContent = Math.floor(left / 86400e3);
+        $('[data-h]', card).textContent = pad(Math.floor(left / 3600e3) % 24);
+        $('[data-m]', card).textContent = pad(Math.floor(left / 60e3) % 60);
+        $('[data-s]', card).textContent = pad(Math.floor(left / 1e3) % 60);
+        const st = $('[data-status]', card);
+        st.textContent = n.live ? 'الجولة جارية الآن' : (left < 86400e3 ? 'خلال أقل من يوم' : 'قادمة');
+        st.className = 'pill ' + (n.live ? 'live' : 'y');
+        $('[data-when]', card).textContent = new Date(n.start).toLocaleString('ar-LY', {
+          weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tripoli'
+        }) + ' — بتوقيت طرابلس';
+      });
+    }
+
+    /* ============================================================
+       7) تحميل بيانات الحضور وحساب الإحصائيات
+       ============================================================ */
+    async function loadRuns() {
+      if (!sb) { state.loadError = true; renderAll(); return; }
+      const { data, error } = await sb.from('run_attendance')
+        .select('id, runner_name, gender_group, run_day, distance_km, run_date, created_at')
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) { console.error(error); state.loadError = true; }
+      else { state.runs = data || []; state.loadError = false; }
+      state.loaded = true;
+      renderAll();
+    }
+    function totals() {
+      const km = state.runs.reduce((s, r) => s + (Number(r.distance_km) || 0), 0);
+      const map = new Map();
+      state.runs.forEach((r) => {
+        const k = nameKey(r.runner_name);
+        if (!k) return;
+        const o = map.get(k) || { name: String(r.runner_name).trim(), km: 0, count: 0, group: normGroup(r.gender_group) };
+        o.km += Number(r.distance_km) || 0;
+        o.count += 1;
+        map.set(k, o);
+      });
+      return { km, count: state.runs.length, runners: Array.from(map.values()) };
+    }
+    function goalFor(km) {
+      let g = CONFIG.GOALS.find((x) => km < x);
+      if (!g) { const last = CONFIG.GOALS[CONFIG.GOALS.length - 1]; g = (Math.floor(km / last) + 1) * last; }
+      return g;
+    }
+
+    function renderAll() {
+      const t = totals();
+      /* أرقام النادي والهدف الجماعي */
+      $$('[data-total-km]').forEach((e) => { e.textContent = fmt(t.km); });
+      $('#stCount').textContent = fmt(t.count);
+      $('#stRunners').textContent = fmt(t.runners.length);
+      const goal = goalFor(t.km);
+      const pct = Math.min(100, (t.km / goal) * 100);
+      $('#goalTarget').textContent = fmt(goal);
+      $('#goalPct').textContent = Math.floor(pct) + '%';
+      $('#goalBar').style.width = pct + '%';
+      $('#goalBarWrap').setAttribute('aria-valuenow', String(Math.floor(pct)));
+      $('#goalHint').textContent = state.loadError
+        ? 'تعذر تحميل أرقام النادي الآن. حاول تحديث الصفحة.'
+        : 'باقي ' + fmt(Math.max(0, goal - t.km)) + ' كم لنبلغ الهدف — أضف مسافتك وارفع المؤشر.';
+      renderLeaderboard(t.runners);
+      renderLog();
+      renderProfile();
+    }
+
+    /* قائمة المتصدرين */
+    function renderLeaderboard(runners) {
+      const mode = state.lbMode;
+      const sorted = runners.slice().sort((a, b) => mode === 'km' ? (b.km - a.km || b.count - a.count) : (b.count - a.count || b.km - a.km));
+      const val = (r) => mode === 'km' ? fmt(r.km) + ' KM' : fmt(r.count) + ' RUNS';
+      const top = sorted.slice(0, 3);
+      $('#podium').innerHTML = top.map((r, i) => (
+        '<div class="card pod p' + (i + 1) + '">' +
+          '<div class="place">' + (i + 1) + '</div>' +
+          '<div class="nm">' + escapeHtml(r.name) + '</div>' +
+          '<div class="val">' + escapeHtml(val(r)) + '</div>' +
+          '<div class="meta" style="color:var(--mut);font-size:.82rem;margin-bottom:6px">' + escapeHtml(fmt(r.count)) + ' حضور · ' + escapeHtml(fmt(r.km)) + ' كم</div>' +
+          '<span class="pill">' + escapeHtml(rankFor(r.km).cur.ar) + '</span>' +
+        '</div>'
+      )).join('');
+      const rest = sorted.slice(3, 10);
+      $('#lbList').innerHTML = sorted.length === 0
+        ? '<div class="empty">' + (state.loaded ? 'لا توجد مشاركات بعد — كن أول من يتصدر الترتيب.' : 'جارٍ تحميل الترتيب…') + '</div>'
+        : rest.map((r, i) => (
+          '<div class="li"><span class="pos">' + (i + 4) + '</span>' +
+          '<div style="min-width:0"><div class="nm">' + escapeHtml(r.name) + '</div><div class="meta">' + escapeHtml(rankFor(r.km).cur.ar) + ' · ' + escapeHtml(fmt(r.count)) + ' حضور · ' + escapeHtml(fmt(r.km)) + ' كم · ' + escapeHtml(r.group) + '</div></div>' +
+          '<span class="val">' + escapeHtml(val(r)) + '</span></div>'
+        )).join('');
+    }
+
+    /* صف واحد في سجل الحضور */
+    function runRow(r) {
+      return '<div class="li"><span class="pos">🏃</span>' +
+        '<div style="min-width:0"><div class="nm">' + escapeHtml(r.runner_name) + '</div>' +
+        '<div class="meta">' + escapeHtml(normGroup(r.gender_group)) + ' · ' + escapeHtml(normDay(r.run_day)) + ' · ' + escapeHtml(fmtDate(r.run_date)) + '</div></div>' +
+        '<span class="val">' + escapeHtml(fmt(r.distance_km)) + ' KM</span></div>';
+    }
+    function renderLog() {
+      const rows = state.runs.filter((r) =>
+        (state.fGroup === 'all' || normGroup(r.gender_group) === state.fGroup) &&
+        (state.fDay === 'all' || normDay(r.run_day) === state.fDay)
+      ).slice(0, 40);
+      $('#logList').innerHTML = rows.length
+        ? rows.map(runRow).join('')
+        : '<div class="empty">' + (state.loadError ? 'تعذر تحميل السجل الآن.' : state.loaded ? 'لا توجد مشاركات مطابقة لهذه التصفية.' : 'جارٍ تحميل السجل…') + '</div>';
+    }
+    function bindChips(attr, key) {
+      $$('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => {
+        state[key] = b.dataset[attr];
+        $$('[data-' + attr + ']').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        if (key === 'lbMode') renderLeaderboard(totals().runners); else renderLog();
+      }));
+    }
+    bindChips('lb', 'lbMode'); bindChips('fg', 'fGroup'); bindChips('fd', 'fDay');
+
+    /* ============================================================
+       8) نموذج تسجيل الحضور
+       ============================================================ */
+    function distNote(km) {
+      if (km <= 4) return 'بداية ذكية — الحضور هو أول انتصار.';
+      if (km <= 7) return 'مسافة ممتازة — إيقاع ثابت يبني عدّاءً قوياً.';
+      if (km <= 11) return 'هنا يبدأ التحدي الحقيقي — أنت أقوى مما تظن.';
+      if (km <= 15) return 'مسافة الأبطال — قلبك ورجلاك في أفضل حال.';
+      return 'جولة أسطورية! النادي كله يصفق لك.';
+    }
+    const ciDist = $('#ciDist');
+    function syncDist() {
+      $('#ciDistOut').textContent = ciDist.value;
+      $('#ciDistNote').textContent = distNote(Number(ciDist.value));
+    }
+    ciDist.addEventListener('input', syncDist);
+    $('#ciDate').value = todayTripoli();
+    $('#ciDate').max = todayTripoli();
+
+    /* نموذج الحضور يظهر فقط لمن دخل بحسابه، والاسم يُؤخذ من الحساب */
+    function syncCheckin() {
+      const logged = !!state.user;
+      $('#checkinForm').hidden = !logged;
+      $('#checkinLock').hidden = logged;
+      const n = $('#ciName');
+      const name = logged && state.profile ? String(state.profile.full_name || '').trim() : '';
+      if (!logged) n.value = '';
+      else if (name) n.value = name;
+      n.readOnly = !!name;
+      $('#ciNameNote').hidden = !name;
+    }
+
+    $('#checkinForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.currentTarget, msg = $('#ciMsg'), btn = $('#ciSubmit');
+      /* لا تسجيل حضور دون الدخول بالحساب */
+      if (!state.user) { syncCheckin(); return; }
+      const ownName = (state.profile && state.profile.full_name) || f.runner_name.value;
+      const row = {
+        runner_name: String(ownName).trim().replace(/\s+/g, ' '),
+        gender_group: f.gender_group.value,
+        run_day: f.run_day.value,
+        distance_km: Number(f.distance_km.value),
+        run_date: f.run_date.value
+      };
+      /* التحقق من المدخلات قبل الإرسال */
+      if (row.runner_name.length < 2 || row.runner_name.length > 80) return setMsg(msg, 'اكتب اسمك الكامل (حرفان على الأقل).', 'err');
+      if (!['Men', 'Women'].includes(row.gender_group)) return setMsg(msg, 'اختر المجموعة.', 'err');
+      if (!['Tuesday', 'Friday', 'Special Run'].includes(row.run_day)) return setMsg(msg, 'اختر يوم الجولة.', 'err');
+      if (!(row.distance_km >= 2 && row.distance_km <= 20)) return setMsg(msg, 'المسافة يجب أن تكون بين 2 و 20 كم.', 'err');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(row.run_date)) return setMsg(msg, 'اختر تاريخ الجولة.', 'err');
+      if (!sb) return setMsg(msg, 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.', 'err');
+
+      btn.disabled = true; setMsg(msg, 'جارٍ تسجيل حضورك…');
+      const { error } = await sb.from('run_attendance').insert(row);
+      btn.disabled = false;
+      if (error) {
+        console.error(error);
+        const denied = error.code === '42501' || /row-level security|permission denied/i.test(String(error.message || ''));
+        return setMsg(msg, denied ? 'انتهت جلستك. ادخل بحسابك من جديد ثم سجّل حضورك.' : 'لم يتم التسجيل. حاول مرة أخرى بعد لحظات.', 'err');
       }
 
-      const { error: dbError } = await supabaseClient
-        .from('run_attendance')
-        .insert([{ runner_name, gender_group, run_day, distance_km, run_date }]);
-
-      if (dbError) {
-        showStatus('attendanceStatus', 'تعذر تسجيل الحضور: ' + dbError.message, false);
-        return;
-      }
-
+      setMsg(msg, 'تم تسجيل حضورك بنجاح.', 'ok');
+      /* نضيف المشاركة فوراً ثم نحدّث من القاعدة */
+      state.runs.unshift(Object.assign({ id: 'local-' + Date.now(), created_at: new Date().toISOString() }, row));
+      renderAll();
+      celebrate(row);
+      loadRuns();
+      /* إرسال الإيميل في الخلفية دون تعطيل المستخدم */
       try {
-        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-          runner_name,
-          gender_group,
-          run_day,
-          distance_km,
-          run_date
-        });
-        showStatus('attendanceStatus', 'تم تسجيل الحضور وإرسال الإشعار إلى Gmail بنجاح!', true);
-      } catch (mailErr) {
-        showStatus('attendanceStatus', 'تم تسجيل الحضور في قاعدة البيانات، لكن حدث تنبيه في الإشعار.', true);
-      }
-
-      attendanceForm.reset();
-      attDateInput.value = new Date().toISOString().split('T')[0];
-      loadRecentAttendance();
+        window.emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {
+          runner_name: row.runner_name, gender_group: row.gender_group, run_day: row.run_day,
+          distance_km: row.distance_km, run_date: row.run_date
+        }).catch((e) => console.warn('تأخر أو فشل إرسال الإيميل', e));
+      } catch (e) { console.warn('EmailJS غير متاح', e); }
     });
 
-    // ==========================================
-    // 4. عرض سجل الحضور الأخير من Supabase
-    // ==========================================
-    async function loadRecentAttendance() {
-      const tbody = document.getElementById('attendanceTableBody');
-      if (!supabaseClient) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" style="text-align: center; color: var(--text-muted);">
-              أدخل بيانات Supabase لعرض سجل الحضور المباشر.
-            </td>
-          </tr>`;
-        return;
+    /* ============================================================
+       9) الاحتفال بعد تسجيل الحضور والمشاركة
+       ============================================================ */
+    let shareText = '';
+    function celebrate(row) {
+      const t = totals();
+      const mine = t.runners.find((r) => nameKey(r.name) === nameKey(row.runner_name));
+      const rk = rankFor(mine ? mine.km : row.distance_km);
+      /* نقارن الأوسمة قبل هذه الجولة وبعدها لنعرف الجديد منها */
+      const rows = state.runs.filter((r) => nameKey(r.runner_name) === nameKey(row.runner_name));
+      const before = unlocked(statsOf(rows.slice(1)));
+      const fresh = unlocked(statsOf(rows)).filter((x) => !before.includes(x)).map((x) => x.ar);
+      const freshTxt = fresh.length ? ' وسام جديد: ' + fresh.join('، ') + '.' : '';
+      $('#cbTitle').textContent = 'عاش يا ' + row.runner_name + '!';
+      $('#cbKm').textContent = '+' + fmt(row.distance_km);
+      $('#cbText').textContent = 'أضفت ' + fmt(row.distance_km) + ' كم لإنجاز نادي طرابلس للجري. رتبتك الآن: ' + rk.cur.ar + '.' + freshTxt;
+      $('#cbClub').textContent = 'إجمالي النادي الآن ' + fmt(t.km) + ' كم — وأنت جزء منه.';
+      shareText = '🏃 أنا ' + row.runner_name + ' أضفت ' + fmt(row.distance_km) + ' كم لإنجاز نادي طرابلس للجري!\n' +
+        'إجمالي النادي الآن: ' + fmt(t.km) + ' كم 💛\n' +
+        'رتبتي: ' + rk.cur.ar + ' (' + rk.cur.en + ')\n' +
+        (fresh.length ? '🏅 وسام جديد: ' + fresh.join('، ') + '\n' : '') + '#TripoliRunClub #نادي_طرابلس_للجري';
+      $('#cbWa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+      openModal('celebrate');
+      if (!reducedMotion) confetti();
+    }
+    function confetti() {
+      const box = $('#confetti');
+      const colors = ['#facc15', '#eab308', '#fde68a', '#fafafa'];
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] +
+          ';animation-duration:' + (1.8 + Math.random() * 1.8).toFixed(2) + 's;animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's"></i>';
       }
-
-      const { data, error } = await supabaseClient
-        .from('run_attendance')
-        .select('runner_name, gender_group, run_day, distance_km, run_date')
-        .order('id', { ascending: false })
-        .limit(15);
-
-      if (error) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" style="text-align: center; color: #fca5a5;">
-              تعذر تحميل القائمة: ${error.message}
-            </td>
-          </tr>`;
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" style="text-align: center; color: var(--text-muted);">
-              لا توجد تسجيلات حضور حتى الآن.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = data.map((row) => `
-        <tr>
-          <td><strong>${escapeHtml(row.runner_name)}</strong></td>
-          <td><span class="pill">${escapeHtml(row.gender_group)}</span></td>
-          <td>${escapeHtml(row.run_day)}</td>
-          <td>${escapeHtml(String(row.distance_km))} كم</td>
-          <td>${escapeHtml(row.run_date)}</td>
-        </tr>
-      `).join('');
+      box.innerHTML = html;
+      setTimeout(() => { box.innerHTML = ''; }, 4200);
     }
-
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    document.getElementById('refreshAttendanceBtn').addEventListener('click', loadRecentAttendance);
-    loadRecentAttendance();
-
-    // ==========================================
-    // 5. نافذة تكبير صور المعرض
-    // ==========================================
-    function openLightbox(src, caption) {
-      const box = document.getElementById('lightbox');
-      const img = document.getElementById('lightboxImg');
-      const cap = document.getElementById('lightboxCaption');
-      img.src = src;
-      cap.textContent = caption;
-      box.classList.add('open');
-    }
-
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('open');
-    }
-
-    function closeLightboxOnBackdrop(e) {
-      if (e.target.id === 'lightbox') {
-        closeLightbox();
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        ta.remove();
+        return ok;
       }
     }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLightbox();
+    $('#cbCopy').addEventListener('click', async () => {
+      toast((await copyText(shareText)) ? 'تم نسخ النص — الصقه في Instagram أو WhatsApp.' : 'تعذر النسخ، حدّد النص يدوياً.');
     });
+    $('#cbShare').addEventListener('click', async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Tripoli Run Club', text: shareText }); } catch (e) { /* ألغى المستخدم المشاركة */ }
+      } else {
+        toast((await copyText(shareText)) ? 'تم نسخ إنجازك — شاركه أينما تحب.' : 'تعذر النسخ.');
+      }
+    });
+
+    /* فتح وإغلاق النوافذ المنبثقة */
+    let lastFocus = null;
+    function openModal(id) {
+      lastFocus = document.activeElement;
+      const m = $('#' + id);
+      m.classList.add('open');
+      const x = $('[data-close]', m);
+      if (x) x.focus();
+    }
+    function closeModals() {
+      $$('.modal.open').forEach((m) => m.classList.remove('open'));
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    $$('.modal').forEach((m) => m.addEventListener('click', (e) => {
+      if (e.target === m || e.target.closest('[data-close]')) closeModals();
+    }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
+
+    /* ============================================================
+       10) المعرض والرعاة وروابط المجتمع
+       ============================================================ */
+    let galleryCat = 'all';
+    function renderGallery() {
+      const pics = [];
+      CLUB_IMAGES.gallery.forEach((c) => {
+        if (galleryCat !== 'all' && galleryCat !== c.key) return;
+        c.items.forEach((src, i) => pics.push({ src, n: i + 1, cap: c.ar + ' · ' + c.label + ' ' + (i + 1) }));
+      });
+      $('#gallery').innerHTML = pics.map((g, i) => (
+        '<button class="tile" type="button" data-g="' + i + '" aria-label="تكبير: ' + escapeHtml(g.cap) + '">' +
+          '<span class="ghost" aria-hidden="true">' + String(g.n).padStart(2, '0') + '</span>' +
+          '<img src="' + escapeHtml(g.src) + '" alt="' + escapeHtml(g.cap) + '" loading="lazy">' +
+          '<span class="cap">' + escapeHtml(g.cap) + '</span>' +
+        '</button>'
+      )).join('');
+      /* إن لم تُحمّل الصورة نُبقي البلاطة الملوّنة بدلها */
+      $$('#gallery img').forEach((img) => img.addEventListener('error', () => img.remove()));
+      $$('#gallery .tile').forEach((t) => t.addEventListener('click', () => {
+        const g = pics[Number(t.dataset.g)];
+        const has = !!$('img', t);
+        $('#lbMedia').innerHTML = has
+          ? '<img src="' + escapeHtml(g.src) + '" alt="' + escapeHtml(g.cap) + '">'
+          : '<div class="ph">TRIPOLI RUN CLUB</div>';
+        /* إن تعذّر تحميل الصورة المكبّرة نعرض البديل بدل أيقونة مكسورة */
+        const big = $('#lbMedia img');
+        if (big) big.addEventListener('error', () => { $('#lbMedia').innerHTML = '<div class="ph">TRIPOLI RUN CLUB</div>'; });
+        $('#lbCap').textContent = g.cap;
+        openModal('lightbox');
+      }));
+    }
+    function renderCommunity() {
+      $('#galleryTabs').innerHTML = [{ key: 'all', label: 'الكل' }].concat(CLUB_IMAGES.gallery).map((c) => (
+        '<button class="chip" type="button" data-gc="' + escapeHtml(c.key) + '" aria-pressed="' + (c.key === galleryCat) + '">' + escapeHtml(c.label) + '</button>'
+      )).join('');
+      $$('#galleryTabs .chip').forEach((b) => b.addEventListener('click', () => {
+        galleryCat = b.dataset.gc;
+        $$('#galleryTabs .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        renderGallery();
+      }));
+      renderGallery();
+      $('#sponsors').innerHTML = CONFIG.SPONSORS.map((s) => (
+        '<div class="card sp hover"><b>' + escapeHtml(s.name) + '</b><span>' + escapeHtml(s.role) + '</span></div>'
+      )).join('');
+      $('#social').innerHTML = CONFIG.SOCIAL.map((s) => (
+        '<a class="card hover" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.name) + '</a>'
+      )).join('');
+    }
+
+    /* ============================================================
+       11) الحسابات المحفوظة على الجهاز (بريد واسم فقط — بلا كلمات مرور)
+       ============================================================ */
+    const SAVED_KEY = 'trc_saved_accounts';
+    function getSaved() {
+      try {
+        const a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+        return Array.isArray(a) ? a.filter((x) => x && typeof x.email === 'string') : [];
+      } catch (e) { return []; }
+    }
+    function setSaved(list) {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) { /* التخزين غير متاح */ }
+    }
+    function saveAccount(email, name) {
+      if (!email) return;
+      const e = email.trim().toLowerCase();
+      const list = getSaved().filter((x) => x.email !== e);
+      list.unshift({ email: e, name: String(name || '').trim() });
+      setSaved(list);
+      renderSaved();
+    }
+    function renderSaved() {
+      const current = state.user ? String(state.user.email || '').toLowerCase() : '';
+      const all = getSaved();
+      const outList = all, inList = all.filter((x) => x.email !== current);
+      const html = (list) => list.map((a) => (
+        '<div class="saved-item">' +
+          '<button class="go" type="button" data-pick-acc="' + escapeHtml(a.email) + '"><b>' + escapeHtml(a.name || 'عدّاء') + '</b><small>' + escapeHtml(a.email) + '</small></button>' +
+          '<button class="icon-btn" type="button" data-del-acc="' + escapeHtml(a.email) + '" aria-label="إزالة الحساب ' + escapeHtml(a.email) + '">✕</button>' +
+        '</div>'
+      )).join('');
+      $('#savedBoxOut').hidden = outList.length === 0;
+      $('[data-saved]', $('#savedBoxOut')).innerHTML = html(outList);
+      $('#savedBoxIn').hidden = inList.length === 0;
+      $('[data-saved]', $('#savedBoxIn')).innerHTML = html(inList);
+      $$('[data-pick-acc]').forEach((b) => b.addEventListener('click', async () => {
+        const email = b.dataset.pickAcc;
+        if (state.user && sb) await sb.auth.signOut();
+        setAuthMode('login');
+        $('#auEmail').value = email;
+        $('#auPass').value = '';
+        $('#auPass').focus();
+        setMsg($('#auMsg'), 'اكتب كلمة المرور للدخول إلى هذا الحساب.');
+      }));
+      $$('[data-del-acc]').forEach((b) => b.addEventListener('click', () => {
+        setSaved(getSaved().filter((x) => x.email !== b.dataset.delAcc));
+        renderSaved();
+        toast('تمت إزالة الحساب من هذا الجهاز.');
+      }));
+    }
+
+    /* ============================================================
+       12) تسجيل الدخول وإنشاء الحساب (Supabase Auth)
+       ============================================================ */
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      $$('[data-auth]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.auth === mode)));
+      $('#signupOnly').hidden = mode !== 'signup';
+      $('#auSubmit').textContent = mode === 'signup' ? 'إنشاء الحساب' : 'دخول';
+      $('#auPass').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+      setMsg($('#auMsg'), '');
+    }
+    $$('[data-auth]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
+
+    function authError(e) {
+      const m = String((e && e.message) || '');
+      if (/invalid login/i.test(m)) return 'البريد أو كلمة المرور غير صحيحة.';
+      if (/not confirmed/i.test(m)) return 'هذا الحساب أُنشئ قبل إلغاء التفعيل بالبريد. افتح رسالة التفعيل القديمة في بريدك مرة واحدة ثم ادخل.';
+      if (/expired|invalid.*(token|otp)|otp/i.test(m)) return 'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.';
+      if (/same password|different from the old/i.test(m)) return 'اختر كلمة مرور مختلفة عن القديمة.';
+      if (/already registered|already exists/i.test(m)) return 'هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.';
+      if (/password/i.test(m)) return 'كلمة المرور ضعيفة — استخدم 6 أحرف على الأقل.';
+      if (/rate limit|too many/i.test(m)) return 'محاولات كثيرة. انتظر قليلاً ثم حاول.';
+      return 'تعذر إتمام العملية. حاول مرة أخرى.';
+    }
+
+    $('#authForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const msg = $('#auMsg'), btn = $('#auSubmit');
+      const email = $('#auEmail').value.trim().toLowerCase();
+      const pass = $('#auPass').value;
+      const wantSave = $('#auSave').checked;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg(msg, 'اكتب بريداً إلكترونياً صحيحاً.', 'err');
+      if (pass.length < 6) return setMsg(msg, 'كلمة المرور 6 أحرف على الأقل.', 'err');
+      if (!sb) return setMsg(msg, 'تعذر الاتصال بالخادم.', 'err');
+
+      btn.disabled = true; setMsg(msg, 'لحظة…');
+      try {
+        if (state.authMode === 'signup') {
+          const meta = {
+            full_name: $('#auName').value.trim().replace(/\s+/g, ' '),
+            phone: $('#auPhone').value.trim(),
+            gender_group: $('input[name="au_group"]:checked').value,
+            preferred_distance_km: Math.min(20, Math.max(2, Number($('#auDist').value) || 5))
+          };
+          if (meta.full_name.length < 2) { btn.disabled = false; return setMsg(msg, 'اكتب اسمك الكامل.', 'err'); }
+          const { data, error } = await sb.auth.signUp({
+            email: email, password: pass,
+            options: { emailRedirectTo: location.origin + location.pathname, data: meta }
+          });
+          if (error) throw error;
+          if (wantSave) saveAccount(email, meta.full_name);
+          /* الدخول مباشرةً بعد الإنشاء دون تفعيل بالبريد */
+          if (data.session) toast('أهلاً بك في النادي! تم إنشاء حسابك.');
+          else {
+            const again = await sb.auth.signInWithPassword({ email: email, password: pass });
+            if (again.error) {
+              setAuthMode('login');
+              $('#auEmail').value = email;
+              setMsg($('#auMsg'), 'تم إنشاء حسابك، لكن الدخول المباشر غير مفعّل بعد في إعدادات النادي. جرّب الدخول بعد قليل.', 'ok');
+            }
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email: email, password: pass });
+          if (error) throw error;
+          if (wantSave) saveAccount(email, (data.user && data.user.user_metadata && data.user.user_metadata.full_name) || '');
+          setMsg(msg, '');
+        }
+        $('#auPass').value = '';
+      } catch (e) {
+        console.error(e);
+        setMsg(msg, authError(e), 'err');
+      }
+      btn.disabled = false;
+    });
+
+    /* ============================================================
+       12-ب) إعادة تعيين كلمة المرور برمز من 6 أرقام (صالح 5 دقائق)
+       ============================================================ */
+    const RESET_CODE_MS = 5 * 60 * 1000;
+    const reset = { email: '', sentAt: 0, timer: null };
+    const resetLeft = () => Math.max(0, reset.sentAt + RESET_CODE_MS - Date.now());
+    function showReset(on) {
+      $('#authForm').hidden = on;
+      $('#resetForm').hidden = !on;
+      $('.auth-tabs').hidden = on;
+      if (on) { $('#rsEmail').value = $('#auEmail').value.trim(); resetStep(1); setMsg($('#rsMsg'), ''); }
+    }
+    function resetStep(n) {
+      $('#rsStep2').hidden = n !== 2;
+      $('#rsResend').hidden = n !== 2;
+      $('#rsEmail').readOnly = n === 2;
+      $('#rsSubmit').textContent = n === 2 ? 'تأكيد الرمز وحفظ كلمة المرور' : 'أرسل الرمز';
+      $('#rsHint').textContent = n === 2
+        ? 'أرسلنا رمزاً من 6 أرقام إلى بريدك. اكتبه هنا مع كلمة المرور الجديدة.'
+        : 'اكتب بريدك لنرسل لك رمز تحقق من 6 أرقام.';
+      clearInterval(reset.timer);
+      if (n === 2) { tickReset(); reset.timer = setInterval(tickReset, 1000); }
+      else { reset.sentAt = 0; $('#rsCode').value = ''; $('#rsPass').value = ''; }
+    }
+    function tickReset() {
+      const left = resetLeft();
+      $('#rsTimer').textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
+      if (left === 0) {
+        clearInterval(reset.timer);
+        setMsg($('#rsMsg'), 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.', 'err');
+      }
+    }
+    async function sendResetCode() {
+      const msg = $('#rsMsg');
+      const email = $('#rsEmail').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg(msg, 'اكتب بريداً إلكترونياً صحيحاً.', 'err');
+      if (!sb) return setMsg(msg, 'تعذر الاتصال بالخادم.', 'err');
+      $('#rsSubmit').disabled = true; $('#rsResend').disabled = true; setMsg(msg, 'جارٍ إرسال الرمز…');
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      $('#rsSubmit').disabled = false; $('#rsResend').disabled = false;
+      if (error) { console.error(error); return setMsg(msg, authError(error), 'err'); }
+      reset.email = email; reset.sentAt = Date.now();
+      resetStep(2);
+      setMsg(msg, 'إن كان هذا البريد مسجّلاً فسيصلك الرمز خلال لحظات.', 'ok');
+      $('#rsCode').focus();
+    }
+    $('#forgotBtn').addEventListener('click', () => showReset(true));
+    $('#rsBack').addEventListener('click', () => { resetStep(1); showReset(false); });
+    $('#rsResend').addEventListener('click', sendResetCode);
+    $('#rsCode').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+    $('#resetForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!reset.sentAt) return sendResetCode();
+      const msg = $('#rsMsg'), btn = $('#rsSubmit');
+      const code = $('#rsCode').value.trim(), pass = $('#rsPass').value;
+      if (resetLeft() === 0) return setMsg(msg, 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.', 'err');
+      if (!/^\d{6}$/.test(code)) return setMsg(msg, 'اكتب الرمز المكوّن من 6 أرقام.', 'err');
+      if (pass.length < 6) return setMsg(msg, 'كلمة المرور الجديدة 6 أحرف على الأقل.', 'err');
+      btn.disabled = true; setMsg(msg, 'جارٍ التحقق…');
+      try {
+        const v = await sb.auth.verifyOtp({ email: reset.email, token: code, type: 'recovery' });
+        if (v.error) throw v.error;
+        const u = await sb.auth.updateUser({ password: pass });
+        if (u.error) throw u.error;
+        resetStep(1); showReset(false);
+        toast('تم تغيير كلمة المرور. أهلاً بعودتك.');
+      } catch (e) {
+        console.error(e);
+        setMsg(msg, authError(e), 'err');
+        if (state.user) toast(authError(e)); /* الرمز صحيح لكن كلمة المرور لم تُحفظ */
+      }
+      btn.disabled = false;
+    });
+
+    $('#signOut').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      toast('تم تسجيل الخروج. نراك في الجولة القادمة.');
+    });
+    $('#saveThis').addEventListener('click', () => {
+      if (!state.user) return;
+      saveAccount(state.user.email, state.profile && state.profile.full_name);
+      toast('تم حفظ الحساب على هذا الجهاز.');
+    });
+
+    /* ============================================================
+       13) ملف العدّاء: التحميل، العرض، والحفظ في runner_profiles
+       ============================================================ */
+    function profileFromMeta(user) {
+      const m = user.user_metadata || {};
+      return {
+        id: null, user_id: user.id, email: user.email || '',
+        full_name: m.full_name || '', phone: m.phone || '',
+        gender_group: normGroup(m.gender_group) === 'Women' ? 'Women' : 'Men',
+        preferred_distance_km: Number(m.preferred_distance_km) || 5
+      };
+    }
+    async function loadProfile(user) {
+      let p = profileFromMeta(user);
+      state.profile = p; renderProfile(); fillProfileForm();
+      const { data, error } = await sb.from('runner_profiles').select('*').eq('user_id', user.id).limit(1);
+      if (error) { console.warn('تعذر قراءة runner_profiles', error); return; }
+      if (data && data[0]) {
+        const d = data[0];
+        p = {
+          id: d.id, user_id: user.id, email: d.email || user.email || '',
+          full_name: d.full_name || p.full_name, phone: d.phone || p.phone,
+          gender_group: normGroup(d.gender_group) === 'Women' ? 'Women' : 'Men',
+          preferred_distance_km: Number(d.preferred_distance_km) || p.preferred_distance_km
+        };
+      } else {
+        /* أول دخول: ننشئ صف العدّاء ونربطه بالحساب */
+        const ins = await sb.from('runner_profiles').insert({
+          user_id: user.id, email: p.email, full_name: p.full_name, phone: p.phone,
+          gender_group: p.gender_group, preferred_distance_km: p.preferred_distance_km
+        }).select('id').limit(1);
+        if (ins.error) console.warn('تعذر إنشاء صف في runner_profiles', ins.error);
+        else if (ins.data && ins.data[0]) p.id = ins.data[0].id;
+      }
+      if (state.user && state.user.id === user.id) { state.profile = p; renderProfile(); fillProfileForm(); }
+    }
+    function fillProfileForm() {
+      const p = state.profile; if (!p) return;
+      $('#pfInName').value = p.full_name || '';
+      $('#pfInPhone').value = p.phone || '';
+      $('#pfInDist').value = p.preferred_distance_km || 5;
+      const r = $('input[name="pf_group"][value="' + p.gender_group + '"]'); if (r) r.checked = true;
+      /* تعبئة نموذج الحضور باسم العدّاء ومجموعته */
+      if (p.full_name && !$('#ciName').value) $('#ciName').value = p.full_name;
+      const g = $('input[name="gender_group"][value="' + p.gender_group + '"]'); if (g) g.checked = true;
+      if (p.preferred_distance_km) { ciDist.value = p.preferred_distance_km; syncDist(); }
+    }
+    function renderProfile() {
+      const logged = !!state.user;
+      syncCheckin();
+      $('#authBox').hidden = logged;
+      $('#profileBox').hidden = !logged;
+      if (!logged || !state.profile) return;
+      const p = state.profile;
+      $('#pfName').textContent = p.full_name || 'عدّاء النادي';
+      $('#pfEmail').textContent = p.email || '—';
+      $('#pfPhone').textContent = p.phone || '—';
+      $('#pfGroup').textContent = p.gender_group === 'Women' ? 'Women · نساء' : 'Men · رجال';
+      $('#pfDist').textContent = fmt(p.preferred_distance_km) + ' كم';
+
+      const mine = p.full_name ? state.runs.filter((r) => nameKey(r.runner_name) === nameKey(p.full_name)) : [];
+      const km = mine.reduce((s, r) => s + (Number(r.distance_km) || 0), 0);
+      const rk = rankFor(km);
+      const rankEl = $('#pfRank');
+      rankEl.className = 'rank' + (rk.idx === RANKS.length - 1 ? ' legend' : '');
+      rankEl.innerHTML = (rk.idx === RANKS.length - 1 ? '★ ' : '') + escapeHtml(rk.cur.ar) + ' <span class="en">' + escapeHtml(rk.cur.en) + '</span>';
+      $('#pfBar').style.width = rk.pct + '%';
+      $('#pfBarWrap').setAttribute('aria-valuenow', String(Math.floor(rk.pct)));
+      $('#pfNext').textContent = rk.next
+        ? 'باقي ' + fmt(rk.next.min - km) + ' كم لتصل إلى رتبة «' + rk.next.ar + '».'
+        : 'وصلت إلى أعلى رتبة في النادي. أنت قدوة للفريق.';
+      const st = statsOf(mine);
+      const badges = RANKS.map((r) => ({ t: r.ar, on: km >= r.min && (r.min > 0 || mine.length > 0) }))
+        .concat(ACHIEVEMENTS.map((x) => ({ t: x.ar + ' — ' + x.hint, on: x.test(st) })));
+      $('#pfBadges').innerHTML = badges.map((b) => '<span class="badge' + (b.on ? ' on' : '') + '">' + (b.on ? '✓ ' : '') + escapeHtml(b.t) + '</span>').join('');
+
+      $('#myKm').textContent = fmt(km);
+      $('#myRuns').textContent = fmt(mine.length);
+      $('#myBest').textContent = fmt(st.best);
+      const last = mine.map((r) => String(r.run_date || '')).sort().pop();
+      $('#myLast').textContent = last ? last.slice(5).replace('-', '/') : '—';
+      $('#myList').innerHTML = mine.length
+        ? mine.slice(0, 30).map(runRow).join('')
+        : '<div class="empty">لا توجد جولات مسجّلة باسمك بعد. سجّل حضورك في الجولة القادمة وابدأ رحلتك.</div>';
+    }
+
+    $('#profileForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!state.user || !sb) return;
+      const msg = $('#pfMsg'), btn = $('#pfSave');
+      const upd = {
+        full_name: $('#pfInName').value.trim().replace(/\s+/g, ' '),
+        phone: $('#pfInPhone').value.trim(),
+        gender_group: $('input[name="pf_group"]:checked').value,
+        preferred_distance_km: Math.min(20, Math.max(2, Number($('#pfInDist').value) || 5))
+      };
+      if (upd.full_name.length < 2) return setMsg(msg, 'اكتب اسمك الكامل.', 'err');
+      if (upd.phone && !/^[0-9+\s-]{6,20}$/.test(upd.phone)) return setMsg(msg, 'رقم الهاتف غير صحيح.', 'err');
+      btn.disabled = true; setMsg(msg, 'جارٍ الحفظ…');
+
+      const row = Object.assign({ user_id: state.user.id, email: state.user.email }, upd);
+      let res;
+      if (state.profile && state.profile.id) res = await sb.from('runner_profiles').update(row).eq('id', state.profile.id).select('id').limit(1);
+      else res = await sb.from('runner_profiles').insert(row).select('id').limit(1);
+      /* نحفظ نسخة في بيانات الحساب أيضاً حتى تبقى البطاقة سليمة */
+      const metaRes = await sb.auth.updateUser({ data: upd });
+      btn.disabled = false;
+
+      if (res.error && metaRes.error) { console.error(res.error, metaRes.error); return setMsg(msg, 'لم يتم الحفظ. حاول مرة أخرى.', 'err'); }
+      state.profile = Object.assign({}, state.profile, upd, { id: (res.data && res.data[0] && res.data[0].id) || (state.profile && state.profile.id) || null });
+      renderProfile();
+      if (getSaved().some((a) => a.email === String(state.user.email).toLowerCase())) saveAccount(state.user.email, upd.full_name);
+      if (res.error) { console.warn(res.error); setMsg(msg, 'حُفظت بياناتك في حسابك، لكن تعذر تحديث سجل العدّائين في القاعدة.', 'err'); }
+      else setMsg(msg, 'تم حفظ بياناتك.', 'ok');
+    });
+
+    /* متابعة حالة الجلسة */
+    function onSession(session) {
+      const user = session ? session.user : null;
+      const changed = (user && user.id) !== (state.user && state.user.id);
+      state.user = user;
+      if (!user) { state.profile = null; renderProfile(); renderSaved(); return; }
+      if (changed) { renderSaved(); loadProfile(user); }
+    }
+    if (sb) {
+      sb.auth.onAuthStateChange((_event, session) => {
+        /* نؤجل التنفيذ حتى لا نستدعي Supabase داخل المستمع مباشرة */
+        setTimeout(() => onSession(session), 0);
+      });
+      sb.auth.getSession().then(({ data }) => onSession(data ? data.session : null));
+    }
+
+    /* ============================================================
+       14) جاهزية الإضافة للشاشة الرئيسية (Manifest يُولَّد تلقائياً)
+       ============================================================ */
+    try {
+      const base = location.href.split('#')[0].split('?')[0];
+      const manifest = {
+        name: 'Tripoli Run Club — نادي طرابلس للجري', short_name: 'TRC', lang: 'ar', dir: 'rtl',
+        start_url: base, scope: new URL('./', base).href, display: 'standalone',
+        background_color: '#09090b', theme_color: '#09090b',
+        icons: [{ src: new URL(CLUB_IMAGES.logo, base).href, sizes: '512x512', type: 'image/jpeg', purpose: 'any' }]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+      document.head.appendChild(link);
+    } catch (e) { /* غير مدعوم — نتجاهل */ }
+
+    /* ============================================================
+       15) التشغيل
+       ============================================================ */
+    renderRunCards();
+    tickRuns();
+    setInterval(tickRuns, 1000);
+    renderCommunity();
+    renderSaved();
+    syncDist();
+    showQuote(0);
+    setQuoteAuto(!reducedMotion);
+    route();
+    renderAll();
+    loadRuns();
+    /* تحديث دوري لأرقام النادي */
+    setInterval(() => { if (!document.hidden) loadRuns(); }, 90000);
+  })();
   </script>
 </body>
 </html>
